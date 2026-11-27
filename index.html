@@ -561,14 +561,16 @@ async function fbLoad(){
 function fbLogin(F){return new Promise(res=>{
  const o=document.createElement('div');
  o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(10,20,40,.75);display:flex;align-items:center;justify-content:center;padding:16px';
- o.innerHTML='<div style="background:#fff;border-radius:16px;padding:20px;width:100%;max-width:340px;color:#111"><h3 style="margin:0 0 4px">☁️ Cloud Login</h3><p style="margin:0 0 12px;font-size:13px;color:#555">डेटा सुरक्षित ठेवण्यासाठी Login करा</p><input id="fbE" type="email" placeholder="Email" autocomplete="username" style="width:100%;box-sizing:border-box;padding:11px;margin-bottom:8px;border:1px solid #ccd6e3;border-radius:8px;font-size:15px"><input id="fbP" type="password" placeholder="Password" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:11px;margin-bottom:8px;border:1px solid #ccd6e3;border-radius:8px;font-size:15px"><div id="fbM" style="color:#d33;font-size:13px;min-height:18px;margin-bottom:6px"></div><button id="fbGo" style="width:100%;padding:12px;border:0;border-radius:10px;background:#1565d8;color:#fff;font-weight:700;font-size:15px">Login</button></div>';
+ o.innerHTML='<div style="background:#fff;border-radius:16px;padding:20px;width:100%;max-width:340px;color:#111"><h3 style="margin:0 0 4px">☁️ Cloud Login</h3><div style="display:flex;gap:6px;margin-bottom:10px"><button id="tbC" style="flex:1;padding:10px;border:0;border-radius:9px;font-weight:700;font-size:14px">👤 ग्राहक</button><button id="tbA" style="flex:1;padding:10px;border:0;border-radius:9px;font-weight:700;font-size:14px">👑 Admin</button></div><p style="margin:0 0 12px;font-size:13px;color:#555">डेटा सुरक्षित ठेवण्यासाठी Login करा</p><input id="fbE" type="email" placeholder="Email" autocomplete="username" style="width:100%;box-sizing:border-box;padding:11px;margin-bottom:8px;border:1px solid #ccd6e3;border-radius:8px;font-size:15px"><input id="fbP" type="password" placeholder="Password" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:11px;margin-bottom:8px;border:1px solid #ccd6e3;border-radius:8px;font-size:15px"><div id="fbM" style="color:#d33;font-size:13px;min-height:18px;margin-bottom:6px"></div><button id="fbGo" style="width:100%;padding:12px;border:0;border-radius:10px;background:#1565d8;color:#fff;font-weight:700;font-size:15px">Login</button></div>';
  document.body.appendChild(o);
  const q=id=>o.querySelector('#'+id);
+ let mode='c';const setM=m=>{mode=m;const on='#1565d8',off='#e8eef7';q('tbC').style.background=m==='c'?on:off;q('tbC').style.color=m==='c'?'#fff':'#102a5c';q('tbA').style.background=m==='a'?on:off;q('tbA').style.color=m==='a'?'#fff':'#102a5c';q('fbE').value=m==='a'?ADMIN_EMAIL:'';q('fbE').readOnly=m==='a';q('fbM').textContent=''};
+ q('tbC').onclick=()=>setM('c');q('tbA').onclick=()=>setM('a');setM('c');
   q('fbGo').onclick=async()=>{
   const em=q('fbE').value.trim(),pw=q('fbP').value;
   if(!em||!pw){q('fbM').textContent='Email आणि Password भरा';return}
   q('fbGo').disabled=true;q('fbGo').textContent='थांबा…';
-  try{const r=await F.auth.signInWithEmailAndPassword(F.a,em,pw);o.remove();res(r.user)}
+  try{const r=await F.auth.signInWithEmailAndPassword(F.a,em,pw);const isA=(r.user.email||'').toLowerCase()===ADMIN_EMAIL;if(mode==='a'!==isA){await F.auth.signOut(F.a);q('fbGo').disabled=false;q('fbGo').textContent='Login';q('fbM').textContent=isA?'हा Admin ID आहे — वरचा Admin टॅब वापरा':'हा ग्राहक ID आहे — ग्राहक टॅब वापरा';return}o.remove();res(r.user)}
   catch(x){q('fbGo').disabled=false;q('fbGo').textContent='Login';q('fbM').textContent='Email किंवा Password चुकीचा आहे'}
  };
 })}
