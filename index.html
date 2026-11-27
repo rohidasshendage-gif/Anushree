@@ -121,6 +121,7 @@ th{background:#c9dbf0;color:#0a1f4d}td{border-bottom:1px solid #b9cbe0}
  <nav class="nav" id="nav">
   <button data-p="dashboard" class="active">🏠<span>Dashboard</span></button>
   <button data-p="stock">📦<span>Stock</span></button>
+  <button data-p="defect">⚠️<span>खराब माल</span></button>
   <button data-p="visit">🔧<span>Work Visit</span></button>
    <button data-p="conn">📡<span>New Conn.</span></button>
   <button data-p="profit">📊<span>Profit & Loss</span></button>
@@ -269,6 +270,17 @@ th{background:#c9dbf0;color:#0a1f4d}td{border-bottom:1px solid #b9cbe0}
 <div id="profit" class="page"><div class="panel"><h2 style="margin-bottom:12px">📊 Profit & Loss</h2><div class="statline" id="dpl" style="margin-bottom:14px"></div><div class="tw"><table id="plT"></table></div>
  <p class="sub" style="margin-top:10px">Item Sales = Stock Out × Sale Price. Cost = Stock Out × Purchase Price. Work Income = फक्त Paid visits (खर्च वजा करण्याआधी). Net Profit = Item Sales − Item Cost + Work Income − Expense.</p></div></div>
 
+<div id="defect" class="page"><div class="panel"><h2 style="margin-bottom:12px">⚠️ खराब माल (Defective Material)</h2>
+<div id="dfCards" class="cards" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px">
+<input id="dfI" list="dfIl" placeholder="वस्तूचं नाव (निवडा किंवा लिहा)" style="padding:10px;border:1px solid #d4dfeb;border-radius:8px"><datalist id="dfIl"></datalist>
+<input id="dfQ" type="number" min="1" value="1" placeholder="Qty" style="padding:10px;border:1px solid #d4dfeb;border-radius:8px">
+<input id="dfD" type="date" style="padding:10px;border:1px solid #d4dfeb;border-radius:8px">
+<input id="dfR" placeholder="काय खराबी? (उदा. चालू होत नाही)" style="padding:10px;border:1px solid #d4dfeb;border-radius:8px">
+<select id="dfS" style="padding:10px;border:1px solid #d4dfeb;border-radius:8px"><option value="pending">⏳ परत करायचा बाकी</option><option value="returned">📤 कंपनीला परत केला</option><option value="replaced">🔄 बदलून मिळाला</option><option value="scrap">🗑️ Scrap / वापरात नाही</option></select></div>
+<button class="btn" id="dfAdd" type="button">➕ खराब माल नोंदवा</button></div>
+<div class="panel"><div id="dfF" style="margin-bottom:8px"></div><div id="dfL"></div></div></div>
+
 <div id="kirana" class="page"><div class="panel"><h2 style="margin-bottom:12px">🛒 घरगुती किराणा</h2>
 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><b>📅 महिना:</b><input type="month" id="kM" style="padding:10px;border:1px solid #d4dfeb;border-radius:8px;font-weight:700"><button class="btn" id="kDef" type="button">📋 नेहमीची यादी भरा</button><button class="btn" id="kCopy" type="button" style="background:#20a35a">⏪ मागच्या महिन्याची यादी घ्या</button></div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:12px"><input id="kN" placeholder="वस्तू (उदा. साखर)" style="padding:10px;border:1px solid #d4dfeb;border-radius:8px"><input id="kQ" type="number" step="any" placeholder="प्रमाण" style="padding:10px;border:1px solid #d4dfeb;border-radius:8px"><select id="kU" style="padding:10px;border:1px solid #d4dfeb;border-radius:8px"><option>किलो</option><option>ग्रॅम</option><option>लिटर</option><option>नग</option><option>पाकीट</option></select><input id="kP" type="number" step="any" placeholder="दर ₹ (प्रति एकक)" style="padding:10px;border:1px solid #d4dfeb;border-radius:8px"><button class="btn" id="kAdd" type="button">＋ जोडा</button></div>
@@ -305,9 +317,9 @@ th{background:#c9dbf0;color:#0a1f4d}td{border-bottom:1px solid #b9cbe0}
 <div id="rBalBox" style="display:none;margin:10px 0"><div class="sub"><b>बाकी रक्कम: <span id="rBalAmt"></span></b></div><div style="display:flex;gap:8px"><button class="btn" data-rb="pend" style="flex:1;padding:10px 6px">⏳ येणे बाकी</button><button class="btn secondary" data-rb="disc" style="flex:1;padding:10px 6px">🏷️ सूट (सोडून दिले)</button></div></div>
 <div style="height:6px"></div><div class="form-actions"><button class="btn" id="rSave">✅ Complete</button><button class="btn secondary" id="rCancel">Cancel</button></div></div></div>
 <script>
-const KEY='asm_v1';let D={items:[],moves:[],visits:[],conns:[],exps:[],combo:[],loans:[],lpay:[],kirana:[]};
+const KEY='asm_v1';let D={items:[],moves:[],visits:[],conns:[],exps:[],combo:[],loans:[],lpay:[],kirana:[],defs:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)D=s}catch(e){}
-['items','moves','visits','conns','exps','combo','loans','lpay','kirana'].forEach(k=>D[k]=D[k]||[]);
+['items','moves','visits','conns','exps','combo','loans','lpay','kirana','defs'].forEach(k=>D[k]=D[k]||[]);
 let cloudRef=null,cloudCol=null,cq=Promise.resolve();
 const cst=t=>{const e=document.getElementById('cloudSt');if(e)e.textContent=t};
 const cwarn=on=>{let e=document.getElementById('cloudWarn');if(!e){e=document.createElement('div');e.id='cloudWarn';e.style.cssText='position:sticky;top:0;z-index:50;background:#e5484d;color:#fff;padding:10px 12px;font-weight:700;font-size:14px;text-align:center;display:none';e.textContent='⚠️ Cloud Backup बंद आहे — डेटा फक्त या फोनमध्ये आहे. येथे दाबून Login करा.';e.style.cursor='pointer';e.onclick=()=>runCloud();document.body.insertBefore(e,document.body.firstChild)}e.style.display=on?'block':'none'};
@@ -316,7 +328,7 @@ const BKRX=/^asm_bk_\d{4}-\d{2}-\d{2}$/;
 const dailyBk=async snap=>{try{if(!cloudCol)return;const day=today();if(bkDay===day)return;const cnt=['items','moves','visits','conns','exps','loans'].reduce((a,k)=>a+(snap[k]||[]).length,0);if(!cnt)return;bkDay=day;await cloudCol.doc('asm_bk_'+day).set(snap);const all=await cloudCol.get();const ids=all.docs.map(d=>d.id).filter(i=>BKRX.test(i)).sort();while(ids.length>14){await cloudCol.doc(ids.shift()).delete()}listBk()}catch(e){bkDay=''}};
 const listBk=async()=>{const el=document.getElementById('cloudBk');if(!el||!cloudCol)return;try{const all=await cloudCol.get();const ids=all.docs.map(d=>d.id).filter(i=>BKRX.test(i)).sort().reverse();el.innerHTML=ids.length?'<p class="sub" style="font-weight:700;margin-bottom:6px">🗓️ Cloud मधील रोजच्या प्रती (शेवटचे 14 दिवस) — तारीख दाबून परत आणा</p>'+ids.map(i=>'<button class="btn secondary" style="margin:0 6px 6px 0" data-bkr="'+i+'">⬆️ '+i.slice(7).split('-').reverse().join('-')+'</button>').join(''):'<p class="sub">रोजची प्रत आजपासून तयार होईल.</p>'}catch(e){}};
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-bkr]');if(!b)return;if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='खात्री? परत दाबा';return setTimeout(()=>{if(b.isConnected)listBk()},4000)}
- try{const sn=await cloudCol.doc(b.dataset.bkr).get();if(!sn.exists)throw 0;const c=sn.data()||{};await cloudCol.doc('asm_pre_restore').set(JSON.parse(JSON.stringify(D)));D={items:c.items||[],moves:c.moves||[],visits:c.visits||[],conns:c.conns||[],exps:c.exps||[],combo:c.combo||[],loans:c.loans||[],lpay:c.lpay||[],kirana:c.kirana||[]};save();render();toast('✅ Restore झाले')}catch(x){toast('Restore झाले नाही');listBk()}});
+ try{const sn=await cloudCol.doc(b.dataset.bkr).get();if(!sn.exists)throw 0;const c=sn.data()||{};await cloudCol.doc('asm_pre_restore').set(JSON.parse(JSON.stringify(D)));D={items:c.items||[],moves:c.moves||[],visits:c.visits||[],conns:c.conns||[],exps:c.exps||[],combo:c.combo||[],loans:c.loans||[],lpay:c.lpay||[],kirana:c.kirana||[],defs:c.defs||[],dret:c.dret||{}};save();render();toast('✅ Restore झाले')}catch(x){toast('Restore झाले नाही');listBk()}});
 const save=()=>{D.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}
  if(cloudRef){const snap=JSON.parse(JSON.stringify(D));cq=cq.then(()=>cloudRef.set(snap)).then(()=>{cwarn(false);dailyBk(snap)},e=>{cwarn(true);throw e}).then(()=>cst('☁️ Cloud Backup चालू — शेवटचे '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))).catch(e=>cst('⚠️ Cloud Backup झाला नाही — '+((e&&(e.code||e.message))||'')))}};
 const $=id=>document.getElementById(id),n=v=>parseFloat(v)||0;
@@ -547,7 +559,7 @@ let rp=0;
 $('bkRest').onclick=()=>{if(!rp){rp=1;$('bkRest').textContent='खात्री? परत दाबा';return setTimeout(()=>{rp=0;$('bkRest').textContent='⬆️ Restore करा'},4000)}
  rp=0;$('bkRest').textContent='⬆️ Restore करा';
  try{const o=JSON.parse($('bkTa').value),d=o.data||o;if(!d||!Array.isArray(d.items)||!Array.isArray(d.moves)||!Array.isArray(d.visits))throw 0;
-  D={items:d.items,moves:d.moves,visits:d.visits,conns:Array.isArray(d.conns)?d.conns:[],exps:Array.isArray(d.exps)?d.exps:[],combo:Array.isArray(d.combo)?d.combo:[],loans:Array.isArray(d.loans)?d.loans:[],lpay:Array.isArray(d.lpay)?d.lpay:[]};save();render();$('bkBox').style.display='none';toast('✅ Restore झाले')}catch(x){toast('Backup बरोबर नाही')}};
+  D={items:d.items,moves:d.moves,visits:d.visits,conns:Array.isArray(d.conns)?d.conns:[],exps:Array.isArray(d.exps)?d.exps:[],combo:Array.isArray(d.combo)?d.combo:[],loans:Array.isArray(d.loans)?d.loans:[],lpay:Array.isArray(d.lpay)?d.lpay:[],kirana:Array.isArray(d.kirana)?d.kirana:[],defs:Array.isArray(d.defs)?d.defs:[],dret:d.dret||{}};save();render();$('bkBox').style.display='none';toast('✅ Restore झाले')}catch(x){toast('Backup बरोबर नाही')}};
 const FBCFG={apiKey:"AIzaSyA4mTdnJMF3uAo2otfWxpRMkkYvmvZ3188",authDomain:"anushree-8db55.firebaseapp.com",projectId:"anushree-8db55",storageBucket:"anushree-8db55.firebasestorage.app",messagingSenderId:"553420463284",appId:"1:553420463284:web:17c64cddf0effd1ea9cbe1"};
 let FB=null;
 async function fbLoad(){
@@ -620,11 +632,11 @@ async function initCloud(){
   cloudCol={doc:dref,get:async()=>{const q=await fs.getDocs(fs.collection(db,'users',uid,'data'));return{docs:q.docs.map(d=>({id:d.id,data:()=>d.data()}))}}};
   const snap=await cloudRef.get();
   if(snap.exists){
-   const c=snap.data()||{};['items','moves','visits','conns','exps','combo','loans','lpay','kirana'].forEach(k=>c[k]=Array.isArray(c[k])?c[k]:[]);
+   const c=snap.data()||{};['items','moves','visits','conns','exps','combo','loans','lpay','kirana','defs'].forEach(k=>c[k]=Array.isArray(c[k])?c[k]:[]);
    const empty=!D.items.length&&!D.moves.length&&!D.visits.length&&!D.conns.length&&!D.exps.length&&!D.loans.length;
-   if(empty||n(c.ts)>n(D.ts)){D={items:c.items,moves:c.moves,visits:c.visits,conns:c.conns,exps:c.exps,combo:c.combo,loans:c.loans,lpay:c.lpay,kirana:c.kirana,ts:c.ts};try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}render()}
+   if(empty||n(c.ts)>n(D.ts)){D={items:c.items,moves:c.moves,visits:c.visits,conns:c.conns,exps:c.exps,combo:c.combo,loans:c.loans,lpay:c.lpay,kirana:c.kirana,defs:c.defs,dret:c.dret,ts:c.ts};try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}render()}
    else if(!D.ts){ // जुना local data: cloud सोबत जोडा
-    ['items','moves','visits','conns','exps','combo','loans','lpay','kirana'].forEach(k=>{const ids=new Set(D[k].map(x=>x.id));c[k].forEach(x=>{if(!ids.has(x.id))D[k].push(x)})});render()}
+    ['items','moves','visits','conns','exps','combo','loans','lpay','kirana','defs'].forEach(k=>{const ids=new Set(D[k].map(x=>x.id));c[k].forEach(x=>{if(!ids.has(x.id))D[k].push(x)})});render()}
   }
   if(D.items.length||D.moves.length||D.visits.length||snap.exists){const sn=JSON.parse(JSON.stringify(D));cq=cq.then(()=>cloudRef.set(sn)).catch(()=>{})}
   cst('☁️ Cloud Backup चालू — '+(u.email||'')+' वर आपोआप Save होतो');
@@ -978,6 +990,124 @@ const tt=t=>{if(typeof toast==='function')toast(t);else alert(t)};
   if(ok)load();else g('adLP').value='';
  });
 })();
+})();
+</script>
+<script>
+(function(){
+const ST={pending:['⏳','परत करायचा बाकी','#f0a020'],returned:['📤','कंपनीला परत केला','#1565d8'],replaced:['🔄','बदलून मिळाला','#1fa855'],scrap:['🗑️','Scrap / वापरात नाही','#6b7a90']};
+let flt='all';
+const g=id=>document.getElementById(id);
+if(!g('defect'))return;
+g('dfD').value=today();
+function draw(){
+ if(!Array.isArray(D.defs))D.defs=[];
+ const L=D.defs,q=k=>L.filter(x=>x.st===k).reduce((s,x)=>s+n(x.qty),0);
+ const card=(c,ic,v,l)=>'<div class="card '+c+'"><div class="icon">'+ic+'</div><div class="num">'+v+'</div><small>'+l+'</small></div>';
+ g('dfCards').innerHTML=card('c5','⚠️',L.reduce((s,x)=>s+n(x.qty),0),'एकूण खराब')+card('c3','⏳',q('pending'),'परत करायचे बाकी')+card('c1','📤',q('returned'),'कंपनीला परत केले')+card('c2','🔄',q('replaced'),'बदलून मिळाले');
+ g('dfIl').innerHTML=D.items.map(i=>'<option value="'+esc(i.name)+'">').join('');
+ const chips=[['all','सगळे']].concat(Object.keys(ST).map(k=>[k,ST[k][0]+' '+ST[k][1]]));
+ g('dfF').innerHTML=chips.map(c=>'<button type="button" data-dff="'+c[0]+'" style="margin:0 6px 6px 0;padding:8px 12px;border:0;border-radius:20px;font-weight:700;font-size:13px;background:'+(flt===c[0]?'#1565d8':'#e8eef7')+';color:'+(flt===c[0]?'#fff':'#102a5c')+'">'+c[1]+'</button>').join('');
+ const rows=L.filter(x=>flt==='all'||x.st===flt);
+ g('dfL').innerHTML=rows.length?rows.map(x=>{const s=ST[x.st]||ST.pending;
+  return '<div style="border-bottom:1px solid #e3ebf5;padding:11px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(x.name)+' × '+n(x.qty)+'</b><small>'+fd(x.date)+'</small></div>'
+  +(x.reason?'<div style="font-size:13px;color:#555;margin:3px 0">'+esc(x.reason)+'</div>':'')
+  +'<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><span style="color:'+s[2]+';font-weight:700;font-size:13px">'+s[0]+'</span><select data-dfs="'+x.id+'" style="flex:1;min-width:0;padding:8px;border:1px solid #d4dfeb;border-radius:8px">'
+  +Object.keys(ST).map(k=>'<option value="'+k+'"'+(k===x.st?' selected':'')+'>'+ST[k][1]+'</option>').join('')+'</select><button type="button" class="btn secondary" data-dfx="'+x.id+'" style="padding:8px 10px">🗑️</button></div></div>'}).join(''):'<div class="empty">काहीही नोंद नाही</div>';
+}
+g('dfAdd').onclick=()=>{
+ const nm=g('dfI').value.trim();if(!nm)return toast('वस्तूचं नाव भरा');
+ if(!Array.isArray(D.defs))D.defs=[];
+ D.defs.unshift({id:uid(),name:nm,qty:n(g('dfQ').value)||1,date:g('dfD').value||today(),reason:g('dfR').value.trim(),st:g('dfS').value});
+ save();g('dfI').value='';g('dfR').value='';g('dfQ').value=1;g('dfD').value=today();draw();toast('✅ नोंद झाली');
+};
+g('defect').addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.dfs){const x=D.defs.find(i=>i.id===t.dataset.dfs);if(x){x.st=t.value;save();draw()}}});
+g('defect').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.dff){flt=b.dataset.dff;draw()}
+ if(b.dataset.dfx&&confirm('ही नोंद हटवायची?')){D.defs=D.defs.filter(i=>i.id!==b.dataset.dfx);save();draw()}});
+const r0=render;render=function(){r0.apply(this,arguments);try{draw()}catch(e){}};
+draw();
+})();
+</script>
+<script>
+(function(){
+const g=id=>document.getElementById(id);
+if(!g('defect'))return;
+const FROM='ANUSHREE COMPUTER CENTER\nKumbhari, Jath\nSangli, Maharashtra – 416404\nMobile: 9767750385';
+const TO='DISH INFRA SERVICES PVT. LTD. [D2H]\nGat No. 1357, Logistics Hub,\nC/o A.R.K Logistics, Behind Prakash Roadlines,\nPune–Saswad Road, Village: Wadaki,\nTal: Haveli, Dist: Pune – 412308';
+const CNT=[['stb','Total STB RETURN'],['remote','REMOTE RETURN'],['adapter','ADAPTER RETURN'],['hdmi','AV HDMI CABLE RETURN']];
+const R=()=>{const r=D.dret=D.dret||{};r.rows=r.rows||[];r.f=r.f||{};r.counts=r.counts||{};r.hist=r.hist||[];return r};
+const st=t=>g('drSt').textContent=t;
+const css=document.createElement('style');
+css.textContent='#drRep .fv{display:none}#drRep.printing .fi{display:none}#drRep.printing .fv{display:inline;font-weight:700}#drRep.printing .act{display:none!important}#drRep input.fi{padding:5px 7px;border:1px solid #c2410c;border-radius:6px;font:inherit}#drRep td,#drRep th{border:1px solid #bbb;padding:5px;word-break:break-all}.drb{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.drb .btn{flex:1;min-width:120px;text-align:center}';
+document.head.appendChild(css);
+const pg=document.createElement('div');pg.className='panel';
+pg.innerHTML='<h2 style="margin-bottom:10px">📦 कंपनीला परत पाठवण्याचा रिपोर्ट (Dish / D2H)</h2><p class="sub" style="margin-bottom:10px">फोटो काढा — Serial No आणि VC No रिपोर्टमध्ये येतात. चुकलेलं ✏️ ने दुरुस्त करा.</p>'
++'<div class="drb"><label class="btn" for="drCam">📷 फोटो काढा</label><input id="drCam" type="file" accept="image/*" capture="environment" hidden><label class="btn secondary" for="drGal">🖼️ गॅलरी</label><input id="drGal" type="file" accept="image/*" hidden><button class="btn secondary" id="drAdd" type="button">➕ ओळ जोडा</button></div>'
++'<div id="drSt" class="sub" style="min-height:20px;margin-bottom:8px"></div>'
++'<div style="overflow-x:auto"><div id="drRep" style="background:#fff;color:#111;padding:20px;min-width:680px;border:1px solid #ddd;border-radius:10px">'
++'<h2 id="drT" contenteditable="true" style="border-bottom:2px solid #c2410c;padding-bottom:6px;margin-bottom:4px">रिपोर्ट</h2><div id="drDt" style="color:#666;font-size:13px;margin-bottom:12px"></div>'
++'<div style="display:flex;gap:16px;margin-bottom:12px;font-size:13px"><div style="flex:1"><b>From:</b><pre id="drFr" style="font:inherit;white-space:pre-wrap;margin-top:3px"></pre></div><div style="flex:1"><b>To:</b><pre id="drTo" style="font:inherit;white-space:pre-wrap;margin-top:3px"></pre></div></div>'
++'<div style="margin:6px 0"><b>Courier Name: </b><input class="fi" data-f="courier" placeholder="Courier name"><span class="fv"></span></div><div style="margin:6px 0 12px"><b>Docket No: </b><input class="fi" data-f="docket" placeholder="Docket no"><span class="fv"></span></div>'
++'<div id="drTb"></div><table style="border-collapse:collapse;margin-top:16px"><tbody>'+CNT.map(c=>'<tr><td><b>'+c[1]+'</b></td><td style="text-align:center;width:120px"><input class="fi" data-k="'+c[0]+'" inputmode="numeric" placeholder="0" style="width:90px;text-align:center"><span class="fv"></span></td></tr>').join('')+'</tbody></table>'
++'<div style="margin-top:28px;text-align:right;font-weight:700;line-height:1.7"><div>Anushree computer center</div><div>Rohidas Gopa Shendage</div><div>ID 11062456</div></div></div></div>'
++'<div class="drb" style="margin-top:12px"><button class="btn" id="drPdf" type="button">⬇️ PDF डाउनलोड</button><button class="btn secondary" id="drClr" type="button">🗑️ सर्व पुसा (इतिहासात जमा)</button></div>'
++'<h3 style="margin:16px 0 6px">📅 जुना रिपोर्ट इतिहास</h3><div id="drHist"></div>';
+g('defect').appendChild(pg);
+g('drFr').textContent=FROM;g('drTo').textContent=TO;
+g('drDt').textContent=new Date().toLocaleDateString('mr-IN',{day:'numeric',month:'long',year:'numeric'});
+let ei=-1;
+const cell='border:1px solid #bbb;padding:5px;';
+function tb(){const r=R().rows,h=Math.ceil(r.length/2);
+ const T=(a,b)=>'<table style="border-collapse:collapse;width:100%;font-size:13px;table-layout:fixed"><thead><tr>'+['अ.क्र.','Serial No','VC No'].map((x,i)=>'<th style="'+cell+'background:#f1ece4;'+(i?'':'width:34px')+'">'+x+'</th>').join('')+'<th class="act" style="'+cell+'background:#f1ece4;width:74px"></th></tr></thead><tbody>'
+ +r.slice(a,b).map((x,k)=>{const i=a+k;return '<tr><td style="'+cell+'text-align:center">'+(i+1)+'</td>'+(ei===i?[0,1].map(j=>'<td style="'+cell+'"><input data-j="'+j+'" value="'+esc(x[j])+'" style="width:100%;font:inherit;padding:3px"></td>').join('')+'<td class="act" style="'+cell+'"><button data-ra="save" data-ri="'+i+'">✔</button><button data-ra="x">✖</button></td>':[0,1].map(j=>'<td style="'+cell+'">'+esc(x[j])+'</td>').join('')+'<td class="act" style="'+cell+'"><button data-ra="edit" data-ri="'+i+'">✏️</button><button data-ra="del" data-ri="'+i+'">🗑️</button></td>')+'</tr>'}).join('')+'</tbody></table>';
+ g('drTb').innerHTML=r.length?'<div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:1;min-width:0">'+T(0,h)+'</div><div style="flex:1;min-width:0">'+(r.length>h?T(h,r.length):'')+'</div></div>':'<p style="color:#888">अजून माहिती नाही. वर बटण दाबून फोटो काढा.</p>';
+}
+function fill(){const r=R();g('drT').textContent=r.title||'रिपोर्ट';
+ g('drRep').querySelectorAll('.fi').forEach(i=>{const v=i.dataset.f?r.f[i.dataset.f]:r.counts[i.dataset.k];i.value=v||'';i.nextElementSibling.textContent=i.value})}
+function hist(){const H=R().hist;g('drHist').innerHTML=H.length?H.map((e,i)=>'<details style="border:1px solid #d4dfeb;border-radius:10px;padding:8px 10px;margin-bottom:8px"><summary style="font-weight:700">'+fd(new Date(e.ts).toISOString().slice(0,10))+' — '+e.rows.length+' ओळी'+(e.f&&e.f.courier?' — '+esc(e.f.courier):'')+(e.f&&e.f.docket?' — Docket: '+esc(e.f.docket):'')+'</summary><div style="font-size:13px;margin:6px 0">'+CNT.filter(c=>(e.counts||{})[c[0]]).map(c=>c[1]+': '+esc(e.counts[c[0]])).join(' • ')+'</div><div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:13px"><tbody>'+e.rows.map((x,j)=>'<tr><td style="'+cell+'">'+(j+1)+'</td><td style="'+cell+'">'+esc(x[0])+'</td><td style="'+cell+'">'+esc(x[1])+'</td></tr>').join('')+'</tbody></table></div><button class="btn secondary" data-rh="'+i+'" style="margin-top:8px">🗑️ ही एंट्री डिलीट करा</button></details>').join(''):'<p class="sub">"सर्व पुसा" दाबल्यावर आधीची एंट्री इथे तारखेनुसार जमा होते.</p>'}
+function all(){tb();fill();hist()}
+g('drRep').addEventListener('input',e=>{const t=e.target,r=R();if(!t.classList.contains('fi'))return;if(t.dataset.f)r.f[t.dataset.f]=t.value;else r.counts[t.dataset.k]=t.value;t.nextElementSibling.textContent=t.value;save()});
+g('drT').addEventListener('blur',()=>{R().title=g('drT').textContent.trim()||'रिपोर्ट';save()});
+g('drTb').addEventListener('click',e=>{const b=e.target.closest('button[data-ra]');if(!b)return;const r=R(),a=b.dataset.ra,i=+b.dataset.ri;
+ if(a==='edit')ei=i;else if(a==='x')ei=-1;
+ else if(a==='save'){r.rows[i]=[...b.closest('tr').querySelectorAll('input')].map(x=>x.value.trim());ei=-1;save()}
+ else if(a==='del'&&confirm('ही ओळ डिलीट करायची?')){r.rows.splice(i,1);ei=-1;save()}
+ tb()});
+g('drAdd').onclick=()=>{const r=R();r.rows.push(['','']);ei=r.rows.length-1;save();tb()};
+g('drHist').addEventListener('click',e=>{const b=e.target.closest('button[data-rh]');if(b&&confirm('ही एंट्री डिलीट करायची?')){R().hist.splice(+b.dataset.rh,1);save();hist()}});
+g('drClr').onclick=()=>{const r=R();if(!r.rows.length&&!Object.values(r.counts).some(Boolean))return toast('पुसण्यासारखं काही नाही');
+ if(!confirm('सर्व पुसायचं? ही एंट्री इतिहासात जमा होईल.'))return;
+ if(r.rows.length)r.hist.unshift({ts:Date.now(),rows:r.rows.map(x=>x.slice()),counts:{...r.counts},f:{...r.f}});
+ r.rows=[];r.f={};r.counts={};r.title='';ei=-1;save();all();st('सर्व पुसलं. जुनी एंट्री इतिहासात जमा झाली.')};
+const lib=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+g('drPdf').onclick=async()=>{const el=g('drRep');if(!R().rows.length)return toast('आधी माहिती भरा');
+ try{st('PDF बनवत आहे…');ei=-1;tb();
+  if(!window.html2canvas)await lib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+  if(!window.jspdf)await lib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  el.classList.add('printing');g('drT').contentEditable='false';
+  const c=await html2canvas(el,{scale:2,backgroundColor:'#fff'});
+  el.classList.remove('printing');g('drT').contentEditable='true';
+  const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight();
+  let w=pw,h=c.height*pw/c.width;if(h>ph){w=pw*ph/h;h=ph}
+  pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',(pw-w)/2,0,w,h);pdf.save('Return-Report-'+today()+'.pdf');st('PDF तयार ✔');
+ }catch(e){el.classList.remove('printing');g('drT').contentEditable='true';st('PDF बनवता आली नाही. Internet तपासा.')}};
+function shrink(f){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.9);URL.revokeObjectURL(u)};im.onerror=no;im.src=u})}
+async function ocr(f){if(!f)return;
+ try{st('फोटो तयार करत आहे…');const b=await shrink(f);
+  if(!window.Tesseract)await lib('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+  st('नंबर वाचत आहे… (थोडा वेळ लागेल)');
+  const w=await Tesseract.createWorker('eng');await w.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 -',preserve_interword_spaces:'1'});
+  const res=await w.recognize(b);await w.terminate();
+  const rows=[];res.data.text.split('\n').forEach(l=>{const t=(l.match(/[A-Z0-9-]{8,}/g)||[]).filter(x=>(x.match(/\d/g)||[]).length>=6);if(t.length)rows.push([t[0],t[1]||''])});
+  if(!rows.length){st('नंबर वाचता आले नाहीत. स्पष्ट फोटो घ्या किंवा ➕ ने हाताने भरा.');return}
+  R().rows.push(...rows);save();tb();st('झाले ✔ '+rows.length+' ओळी जोडल्या — नंबर तपासून घ्या (✏️ ने दुरुस्त करा)');
+ }catch(e){st('फोटो वाचता आला नाही. Internet तपासा किंवा हाताने भरा.')}}
+g('drCam').onchange=e=>{ocr(e.target.files[0]);e.target.value=''};
+g('drGal').onchange=e=>{ocr(e.target.files[0]);e.target.value=''};
+// Dashboard card
+const r1=render;render=function(){r1.apply(this,arguments);try{const L=Array.isArray(D.defs)?D.defs:[],q=k=>L.filter(x=>x.st===k).reduce((s,x)=>s+n(x.qty),0),c=g('dcards');
+ if(c)c.insertAdjacentHTML('beforeend','<button data-go="defect" class="card c3"><div class="icon">⚠️</div><div class="num">'+L.reduce((s,x)=>s+n(x.qty),0)+'</div><small>खराब माल · '+q('pending')+' बाकी · '+q('returned')+' परत</small></button>')}catch(e){}};
+all();render();
 })();
 </script>
 </body></html>
