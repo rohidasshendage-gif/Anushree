@@ -993,17 +993,17 @@ const CNT=[['stb','Total STB RETURN'],['remote','REMOTE RETURN'],['adapter','ADA
 const R=()=>{const r=D.dret=D.dret||{};r.rows=r.rows||[];r.f=r.f||{};r.counts=r.counts||{};r.hist=r.hist||[];return r};
 const st=t=>g('drSt').textContent=t;
 const css=document.createElement('style');
-css.textContent='#drRep .fv{display:none}#drRep.printing .fi{display:none}#drRep.printing .fv{display:inline;font-weight:700}#drRep.printing .act{display:none!important}#drRep input.fi{padding:5px 7px;border:1px solid #c2410c;border-radius:6px;font:inherit}#drRep td,#drRep th{border:1px solid #bbb;padding:5px;word-break:break-all}.drb{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.drb .btn{flex:1;min-width:120px;text-align:center}';
+css.textContent='#drRep .fv{display:none}#drRep.printing .fi{display:none}#drRep.printing .fv{display:inline;font-weight:700}#drRep.printing .act{display:none!important}#drRep input.fi{box-sizing:border-box;padding:5px 7px;border:1px solid #c2410c;border-radius:6px;font:inherit}#drRep td,#drRep th{border:1px solid #bbb;padding:5px;word-break:break-all}.drb{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.drb .btn{flex:1;min-width:120px;text-align:center}';
 document.head.appendChild(css);
 const pg=document.createElement('div');pg.className='panel';
 pg.innerHTML='<h2 style="margin-bottom:10px">📦 कंपनीला परत पाठवण्याचा रिपोर्ट (Dish / D2H)</h2><p class="sub" style="margin-bottom:10px">फोटो काढा — Serial No आणि VC No रिपोर्टमध्ये येतात. चुकलेलं ✏️ ने दुरुस्त करा.</p>'
 +'<div class="drb"><label class="btn" for="drCam">📷 फोटो काढा</label><input id="drCam" type="file" accept="image/*" capture="environment" hidden><label class="btn secondary" for="drGal">🖼️ गॅलरी</label><input id="drGal" type="file" accept="image/*" hidden><button class="btn secondary" id="drAdd" type="button">➕ ओळ जोडा</button></div>'
 +'<div id="drSt" class="sub" style="min-height:20px;margin-bottom:8px"></div>'
-+'<div style="overflow-x:auto"><div id="drRep" style="background:#fff;color:#111;padding:10px;max-width:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:10px">'
++'<div><div id="drRep" style="background:#fff;color:#111;padding:10px;max-width:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:10px">'
 +'<h2 id="drT" contenteditable="true" style="border-bottom:2px solid #c2410c;padding-bottom:6px;margin-bottom:4px">रिपोर्ट</h2><div id="drDt" style="color:#666;font-size:13px;margin-bottom:12px"></div>'
 +'<div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;font-size:13px"><div style="flex:1;min-width:200px"><b>From:</b><pre id="drFr" style="font:inherit;white-space:pre-wrap;margin-top:3px"></pre></div><div style="flex:1;min-width:200px"><b>To:</b><pre id="drTo" style="font:inherit;white-space:pre-wrap;margin-top:3px"></pre></div></div>'
-+'<div style="margin:6px 0"><b>Courier Name: </b><input class="fi" data-f="courier" placeholder="Courier name"><span class="fv"></span></div><div style="margin:6px 0 12px"><b>Docket No: </b><input class="fi" data-f="docket" placeholder="Docket no"><span class="fv"></span></div>'
-+'<div id="drTb"></div><table style="border-collapse:collapse;margin-top:16px"><tbody>'+CNT.map(c=>'<tr><td><b>'+c[1]+'</b></td><td style="text-align:center;width:120px"><input class="fi" data-k="'+c[0]+'" inputmode="numeric" placeholder="0" style="width:90px;text-align:center"><span class="fv"></span></td></tr>').join('')+'</tbody></table>'
++'<div style="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 12px"><label style="flex:1;min-width:150px;font-weight:700;font-size:13px">Courier Name<input class="fi" data-f="courier" placeholder="Courier name" style="width:100%;margin-top:3px"><span class="fv"></span></label><label style="flex:1;min-width:150px;font-weight:700;font-size:13px">Docket No<input class="fi" data-f="docket" placeholder="Docket no" style="width:100%;margin-top:3px"><span class="fv"></span></label></div>'
++'<div id="drTb"></div><table style="border-collapse:collapse;margin-top:16px;width:100%;table-layout:fixed;font-size:12px"><colgroup><col style="width:66%"><col style="width:34%"></colgroup><tbody>'+CNT.map(c=>'<tr><td style="border:1px solid #bbb;padding:6px"><b>'+c[1]+'</b></td><td style="border:1px solid #bbb;padding:4px"><input class="fi" data-k="'+c[0]+'" inputmode="numeric" placeholder="0" style="width:100%;text-align:center"><span class="fv"></span></td></tr>').join('')+'</tbody></table>'
 +'<div style="margin-top:28px;text-align:right;font-weight:700;line-height:1.7"><div>Anushree computer center</div><div>Rohidas Gopa Shendage</div><div>ID 11062456</div></div></div></div>'
 +'<div class="drb" style="margin-top:12px"><button class="btn" id="drPdf" type="button">⬇️ PDF डाउनलोड</button><button class="btn secondary" id="drClr" type="button">🗑️ सर्व पुसा (इतिहासात जमा)</button></div>'
 +'<h3 style="margin:16px 0 6px">📅 जुना रिपोर्ट इतिहास</h3><div id="drHist"></div>';
@@ -1011,11 +1011,12 @@ g('defect').appendChild(pg);
 g('drFr').textContent=FROM;g('drTo').textContent=TO;
 g('drDt').textContent=new Date().toLocaleDateString('mr-IN',{day:'numeric',month:'long',year:'numeric'});
 let ei=-1,PR=false;
-const cell='border:1px solid #bbb;padding:4px 5px;white-space:nowrap;font-size:12px;';
-function tb(){const r=R().rows,two=PR||innerWidth>700,h=two?Math.ceil(r.length/2):r.length;
- const T=(a,b)=>'<table style="border-collapse:collapse;width:100%;font-size:12px"><thead><tr>'+['अ.क्र.','Serial No','VC No'].map((x,i)=>'<th style="'+cell+'background:#f1ece4;'+(i?'':'width:34px')+'">'+x+'</th>').join('')+'<th class="act" style="'+cell+'background:#f1ece4;width:62px"></th></tr></thead><tbody>'
- +r.slice(a,b).map((x,k)=>{const i=a+k;return '<tr><td style="'+cell+'text-align:center">'+(i+1)+'</td>'+(ei===i?[0,1].map(j=>'<td style="'+cell+'"><input data-j="'+j+'" value="'+esc(x[j])+'" style="width:100%;min-width:0;font:inherit;font-size:12px;padding:3px"></td>').join('')+'<td class="act" style="'+cell+'"><button data-ra="save" data-ri="'+i+'">✔</button><button data-ra="x">✖</button></td>':[0,1].map(j=>'<td style="'+cell+'">'+esc(x[j])+'</td>').join('')+'<td class="act" style="'+cell+'"><button data-ra="edit" data-ri="'+i+'">✏️</button><button data-ra="del" data-ri="'+i+'">🗑️</button></td>')+'</tr>'}).join('')+'</tbody></table>';
- g('drTb').innerHTML=r.length?'<div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:1;min-width:0">'+T(0,h)+'</div><div style="flex:1;min-width:0">'+(r.length>h?T(h,r.length):'')+'</div></div>':'<p style="color:#888">अजून माहिती नाही. वर बटण दाबून फोटो काढा.</p>';
+const cell='border:1px solid #bbb;padding:4px 3px;word-break:break-all;';
+function tb(){const r=R().rows,two=innerWidth>700,h=two?Math.ceil(r.length/2):r.length;
+ const bt='border:0;background:none;padding:2px;font-size:14px';
+ const T=(a,b)=>'<table style="border-collapse:collapse;width:100%;table-layout:fixed;font-size:11.5px"><colgroup><col style="width:9%"><col style="width:39%"><col style="width:32%"><col style="width:20%"></colgroup><thead><tr>'+['#','Serial No','VC No'].map(x=>'<th style="'+cell+'background:#f1ece4">'+x+'</th>').join('')+'<th class="act" style="'+cell+'background:#f1ece4"></th></tr></thead><tbody>'
+ +r.slice(a,b).map((x,k)=>{const i=a+k;return '<tr><td style="'+cell+'text-align:center">'+(i+1)+'</td>'+(ei===i?[0,1].map(j=>'<td style="'+cell+'"><input data-j="'+j+'" value="'+esc(x[j])+'" style="width:100%;min-width:0;box-sizing:border-box;font:inherit;padding:2px"></td>').join('')+'<td class="act" style="'+cell+'text-align:center"><button data-ra="save" data-ri="'+i+'" style="'+bt+'">✔</button><button data-ra="x" style="'+bt+'">✖</button></td>':[0,1].map(j=>'<td style="'+cell+'">'+esc(x[j])+'</td>').join('')+'<td class="act" style="'+cell+'text-align:center"><button data-ra="edit" data-ri="'+i+'" style="'+bt+'">✏️</button><button data-ra="del" data-ri="'+i+'" style="'+bt+'">🗑️</button></td>')+'</tr>'}).join('')+'</tbody></table>';
+ g('drTb').innerHTML=r.length?'<div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1;min-width:0">'+T(0,h)+'</div>'+(r.length>h?'<div style="flex:1;min-width:0">'+T(h,r.length)+'</div>':'')+'</div>':'<p style="color:#888">अजून माहिती नाही. वर बटण दाबून फोटो काढा.</p>';
 }
 function fill(){const r=R();g('drT').textContent=r.title||'रिपोर्ट';
  g('drRep').querySelectorAll('.fi').forEach(i=>{const v=i.dataset.f?r.f[i.dataset.f]:r.counts[i.dataset.k];i.value=v||'';i.nextElementSibling.textContent=i.value})}
@@ -1035,17 +1036,32 @@ g('drClr').onclick=()=>{const r=R();if(!r.rows.length&&!Object.values(r.counts).
  if(r.rows.length)r.hist.unshift({ts:Date.now(),rows:r.rows.map(x=>x.slice()),counts:{...r.counts},f:{...r.f}});
  r.rows=[];r.f={};r.counts={};r.title='';ei=-1;save();all();st('सर्व पुसलं. जुनी एंट्री इतिहासात जमा झाली.')};
 const lib=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-g('drPdf').onclick=async()=>{const el=g('drRep');if(!R().rows.length)return toast('आधी माहिती भरा');
- try{st('PDF बनवत आहे…');ei=-1;PR=true;el.style.width='780px';tb();
+g('drPdf').onclick=async()=>{const r=R();if(!r.rows.length)return toast('आधी माहिती भरा');
+ let host;
+ try{st('PDF बनवत आहे…');
   if(!window.html2canvas)await lib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
   if(!window.jspdf)await lib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-  el.classList.add('printing');g('drT').contentEditable='false';
-  const c=await html2canvas(el,{scale:2,backgroundColor:'#fff'});
-  el.classList.remove('printing');g('drT').contentEditable='true';PR=false;el.style.width='';tb();
-  const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),pw=pdf.internal.pageSize.getWidth(),ph=pdf.internal.pageSize.getHeight();
-  let w=pw,h=c.height*pw/c.width;if(h>ph){w=pw*ph/h;h=ph}
-  pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',(pw-w)/2,0,w,h);pdf.save('Return-Report-'+today()+'.pdf');st('PDF तयार ✔');
- }catch(e){el.classList.remove('printing');g('drT').contentEditable='true';PR=false;el.style.width='';tb();st('PDF बनवता आली नाही. Internet तपासा.')}};
+  const rows=r.rows,nc=Math.max(2,Math.ceil(rows.length/30)),per=Math.ceil(rows.length/nc);
+  const T=esc(r.title||'रिपोर्ट'),cn={...r.counts};if(!cn.stb)cn.stb=String(rows.length);
+  const fs=nc>3?10:11,tc='border:1px solid #999;padding:3px 5px;font-size:'+fs+'px;',th=tc+'background:#f1ece4;font-weight:700;';
+  const tbl=(a,s)=>'<table style="border-collapse:collapse;width:100%;table-layout:fixed"><colgroup><col style="width:12%"><col style="width:46%"><col style="width:42%"></colgroup><thead><tr><td style="'+th+'">No.</td><td style="'+th+'">Serial No</td><td style="'+th+'">VC No</td></tr></thead><tbody>'+a.map((x,i)=>'<tr><td style="'+tc+'text-align:center">'+(s+i+1)+'</td><td style="'+tc+'">'+esc(x[0])+'</td><td style="'+tc+'">'+esc(x[1])+'</td></tr>').join('')+'</tbody></table>';
+  let cols='';for(let c=0;c<nc;c++){const a=rows.slice(c*per,(c+1)*per);cols+='<div style="flex:1;min-width:0">'+(a.length?tbl(a,c*per):'')+'</div>'}
+  const c3='border:1px solid #999;padding:5px 7px;font-size:12px;';
+  const html='<div style="width:794px;box-sizing:border-box;padding:36px 40px;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif">'
+   +'<div style="font-size:24px;font-weight:700;border-bottom:3px solid #c2410c;padding-bottom:6px">'+T+'</div><div style="color:#666;font-size:12px;margin:5px 0 14px">'+g('drDt').textContent+'</div>'
+   +'<div style="display:flex;gap:24px;font-size:12px;line-height:1.45;margin-bottom:12px"><div style="flex:1"><b>From:</b><div style="white-space:pre-line">'+esc(FROM)+'</div></div><div style="flex:1"><b>To:</b><div style="white-space:pre-line">'+esc(TO)+'</div></div></div>'
+   +'<div style="display:flex;gap:24px;font-size:13px;margin-bottom:14px"><div style="flex:1"><b>Courier Name:</b> '+esc(r.f.courier||'')+'</div><div style="flex:1"><b>Docket No:</b> '+esc(r.f.docket||'')+'</div></div>'
+   +'<div style="display:flex;gap:12px;align-items:flex-start">'+cols+'</div>'
+   +'<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px"><table style="border-collapse:collapse;width:56%"><tbody>'+CNT.map(c=>'<tr><td style="'+c3+'font-weight:700">'+c[1]+'</td><td style="'+c3+'text-align:center;width:70px">'+esc(cn[c[0]]||'0')+'</td></tr>').join('')+'</tbody></table>'
+   +'<div style="text-align:right;font-weight:700;line-height:1.7;font-size:14px"><div>Anushree computer center</div><div>Rohidas Gopa Shendage</div><div>ID 11062456</div></div></div></div>';
+  host=document.createElement('div');host.style.cssText='position:fixed;left:-9999px;top:0';host.innerHTML=html;document.body.appendChild(host);
+  const c=await html2canvas(host.firstChild,{scale:2,backgroundColor:'#fff'});
+  const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
+  let w=210,h=c.height*210/c.width;if(h>297){w=210*297/h;h=297}
+  pdf.addImage(c.toDataURL('image/jpeg',.95),'JPEG',(210-w)/2,0,w,h);
+  pdf.save('Return-Report-'+today()+'.pdf');st('PDF तयार ✔ (1 पान)');
+ }catch(e){st('PDF बनवता आली नाही. Internet तपासा.')}
+ if(host)host.remove()};
 function shrink(f){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.9);URL.revokeObjectURL(u)};im.onerror=no;im.src=u})}
 async function ocr(f){if(!f)return;
  try{st('फोटो तयार करत आहे…');const b=await shrink(f);
