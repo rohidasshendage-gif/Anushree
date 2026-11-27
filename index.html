@@ -937,11 +937,13 @@ const tt=t=>{if(typeof toast==='function')toast(t);else alert(t)};
  let rows=[];
  async function load(){
   try{
-   const s=await fs.getDocs(fs.collection(db,'accounts'));
-   rows=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ms(b.created)-ms(a.created));
+   let s=await fs.getDocs(fs.collection(db,'accounts'));
+   if(A.currentUser&&!s.docs.some(d=>(d.data().email||'').toLowerCase()===AE)){await fs.setDoc(fs.doc(db,'accounts',A.currentUser.uid),{name:'मालक (Admin)',mob:'',email:AE,plan:'owner',created:fs.Timestamp.now(),until:fs.Timestamp.fromMillis(Date.now()+3650*DAY)});s=await fs.getDocs(fs.collection(db,'accounts'))}
+   rows=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.plan==='owner')-(a.plan==='owner')||ms(b.created)-ms(a.created));
    const now=Date.now(),ok=rows.filter(x=>ms(x.until)>now).length;
    g('sA').textContent=rows.length;g('sO').textContent=ok;g('sE').textContent=rows.length-ok;
    g('adL').innerHTML=rows.length?rows.map(x=>{const u=ms(x.until),o=u>now,s=!o?'🔴 संपली':(x.plan==='paid'?'✅ Paid':'🟡 Trial');
+    if(x.plan==='owner')return '<div class="ar"><b>👑 '+E(x.name)+'</b><br><small>'+E(x.email)+'</small><br>✅ कायम चालू (मालक)</div>';
     return '<div class="ar"><b>'+E(x.name)+'</b> · '+E(x.mob)+'<br><small>'+E(x.email)+'</small><br>'+s+' · '+fd(u)+' पर्यंत<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="ab" data-a="m30" data-i="'+x.id+'">+30 दिवस</button><button class="ab" data-a="y1" data-i="'+x.id+'">+1 वर्ष (Paid)</button><button class="ab" style="background:#e5484d" data-a="off" data-i="'+x.id+'">बंद</button><button class="ab" style="background:#6b7a90" data-a="rs" data-i="'+x.id+'">🔑 Reset</button></div></div>'}).join(''):'अजून ग्राहक नाहीत';
   }catch(e){g('adL').textContent='यादी लोड झाली नाही — Firebase Rules तपासा'}
  }
