@@ -555,22 +555,20 @@ async function fbLoad(){
  const v='https://www.gstatic.com/firebasejs/10.14.1/';
  const [app,auth,fs]=await Promise.all([import(v+'firebase-app.js'),import(v+'firebase-auth.js'),import(v+'firebase-firestore.js')]);
  const a=app.initializeApp(FBCFG);
- FB={auth,fs,app,a:auth.getAuth(a),db:fs.getFirestore(a)};
+ FB={auth,fs,a:auth.getAuth(a),db:fs.getFirestore(a)};
  return FB;
 }
 function fbLogin(F){return new Promise(res=>{
  const o=document.createElement('div');
  o.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(10,20,40,.75);display:flex;align-items:center;justify-content:center;padding:16px';
- o.innerHTML='<div style="background:#fff;border-radius:16px;padding:20px;width:100%;max-width:340px;color:#111"><h3 style="margin:0 0 4px">☁️ Cloud Login</h3><div style="display:flex;gap:6px;margin-bottom:10px"><button id="tbC" style="flex:1;padding:10px;border:0;border-radius:9px;font-weight:700;font-size:14px">👤 ग्राहक</button><button id="tbA" style="flex:1;padding:10px;border:0;border-radius:9px;font-weight:700;font-size:14px">👑 Admin</button></div><p style="margin:0 0 12px;font-size:13px;color:#555">डेटा सुरक्षित ठेवण्यासाठी Login करा</p><input id="fbE" type="email" placeholder="Email" autocomplete="username" style="width:100%;box-sizing:border-box;padding:11px;margin-bottom:8px;border:1px solid #ccd6e3;border-radius:8px;font-size:15px"><input id="fbP" type="password" placeholder="Password" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:11px;margin-bottom:8px;border:1px solid #ccd6e3;border-radius:8px;font-size:15px"><div id="fbM" style="color:#d33;font-size:13px;min-height:18px;margin-bottom:6px"></div><button id="fbGo" style="width:100%;padding:12px;border:0;border-radius:10px;background:#1565d8;color:#fff;font-weight:700;font-size:15px">Login</button></div>';
+ o.innerHTML='<div style="background:#fff;border-radius:16px;padding:20px;width:100%;max-width:340px;color:#111"><h3 style="margin:0 0 4px">☁️ Cloud Login</h3><p style="margin:0 0 12px;font-size:13px;color:#555">डेटा सुरक्षित ठेवण्यासाठी Login करा</p><input id="fbE" type="email" placeholder="Email" autocomplete="username" style="width:100%;box-sizing:border-box;padding:11px;margin-bottom:8px;border:1px solid #ccd6e3;border-radius:8px;font-size:15px"><input id="fbP" type="password" placeholder="Password" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:11px;margin-bottom:8px;border:1px solid #ccd6e3;border-radius:8px;font-size:15px"><div id="fbM" style="color:#d33;font-size:13px;min-height:18px;margin-bottom:6px"></div><button id="fbGo" style="width:100%;padding:12px;border:0;border-radius:10px;background:#1565d8;color:#fff;font-weight:700;font-size:15px">Login</button></div>';
  document.body.appendChild(o);
  const q=id=>o.querySelector('#'+id);
- let mode='c';const setM=m=>{mode=m;const on='#1565d8',off='#e8eef7';q('tbC').style.background=m==='c'?on:off;q('tbC').style.color=m==='c'?'#fff':'#102a5c';q('tbA').style.background=m==='a'?on:off;q('tbA').style.color=m==='a'?'#fff':'#102a5c';q('fbE').value=m==='a'?ADMIN_EMAIL:'';q('fbE').readOnly=m==='a';q('fbM').textContent=''};
- q('tbC').onclick=()=>setM('c');q('tbA').onclick=()=>setM('a');setM('c');
   q('fbGo').onclick=async()=>{
   const em=q('fbE').value.trim(),pw=q('fbP').value;
   if(!em||!pw){q('fbM').textContent='Email आणि Password भरा';return}
   q('fbGo').disabled=true;q('fbGo').textContent='थांबा…';
-  try{const r=await F.auth.signInWithEmailAndPassword(F.a,em,pw);const isA=(r.user.email||'').toLowerCase()===ADMIN_EMAIL;if(mode==='a'!==isA){await F.auth.signOut(F.a);q('fbGo').disabled=false;q('fbGo').textContent='Login';q('fbM').textContent=isA?'हा Admin ID आहे — वरचा Admin टॅब वापरा':'हा ग्राहक ID आहे — ग्राहक टॅब वापरा';return}o.remove();res(r.user)}
+  try{const r=await F.auth.signInWithEmailAndPassword(F.a,em,pw);o.remove();res(r.user)}
   catch(x){q('fbGo').disabled=false;q('fbGo').textContent='Login';q('fbM').textContent='Email किंवा Password चुकीचा आहे'}
  };
 })}
@@ -589,10 +587,9 @@ function floatBtns(F,admin){
  const b=document.createElement('div');b.id='fbBtns';
  b.style.cssText='position:absolute;right:12px;top:52px;z-index:60;display:flex;gap:8px';if(window.innerWidth>700)b.style.cssText='position:fixed;right:14px;bottom:14px;z-index:60;display:flex;gap:8px';
  const st='width:40px;height:40px;border-radius:50%;border:0;background:#082f70;color:#fff;font-size:18px;opacity:.85;box-shadow:0 3px 10px #0003';
- b.innerHTML=(admin?'<button id="bAdm" style="'+st+'">👑</button>':'')+'<button id="bOut" style="'+st+'">🚪</button>';
+ b.innerHTML='<button id="bOut" style="'+st+'">🚪</button>';
  document.body.appendChild(b);
- if(admin)b.querySelector('#bAdm').onclick=openAdmin;
- b.querySelector('#bOut').onclick=async()=>{if(confirm('Logout करायचं?')){await F.auth.signOut(F.a);try{localStorage.removeItem('asm_acc')}catch(e){}location.reload()}};
+  b.querySelector('#bOut').onclick=async()=>{if(confirm('Logout करायचं?')){await F.auth.signOut(F.a);try{localStorage.removeItem('asm_acc')}catch(e){}location.reload()}};
 }
 async function accCheck(F,u){
  const fs=F.fs;
@@ -604,55 +601,6 @@ async function accCheck(F,u){
  }catch(e){try{const c=JSON.parse(localStorage.getItem('asm_acc')||'{}');if(c.uid===u.uid)until=c.until||0}catch(_){}}
  if(until>Date.now()){floatBtns(F,false);const d=Math.ceil((until-Date.now())/DAY);if(d<=5)toast('⏳ तुमची मुदत '+d+' दिवसांत संपेल');return true}
  lockUI('तुमची मुदत संपली आहे');return false;
-}
-async function openAdmin(){
- const F=await fbLoad(),fs=F.fs,db=F.db;
- let o=document.getElementById('admO');if(o)o.remove();
- o=document.createElement('div');o.id='admO';
- o.style.cssText='position:fixed;inset:0;z-index:9998;background:#eef5fb;overflow:auto;padding:14px;color:#102a5c';
- const inp='width:100%;padding:11px;margin-bottom:8px;border:1px solid #ccd6e3;border-radius:8px;font-size:15px';
- o.innerHTML='<div style="max-width:720px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h2>👑 Admin — ग्राहक</h2><button id="adX" class="btn">✖ बंद</button></div><div class="panel"><h3 style="margin-bottom:10px">➕ नवीन ग्राहक (30 दिवस फ्री)</h3><input id="adN" placeholder="ग्राहकाचं नाव" style="'+inp+'"><input id="adMo" placeholder="मोबाईल" style="'+inp+'"><input id="adE" type="email" placeholder="Email (ID)" style="'+inp+'"><input id="adP" placeholder="Password (किमान 6 अक्षरं)" style="'+inp+'"><div id="adM" style="font-size:13px;min-height:18px;margin-bottom:6px"></div><button id="adAdd" class="btn">ग्राहक बनवा</button></div><div class="panel"><h3 style="margin-bottom:10px">ग्राहक यादी</h3><div id="adL">थांबा…</div></div></div>';
- document.body.appendChild(o);
- const q=id=>o.querySelector('#'+id),msg=(t,c)=>{q('adM').style.color=c||'#d33';q('adM').textContent=t};
- q('adX').onclick=()=>o.remove();
- let rows=[];
- async function load(){
-  try{
-   const s=await fs.getDocs(fs.collection(db,'accounts'));
-   rows=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>((b.created&&b.created.toMillis?b.created.toMillis():0)-(a.created&&a.created.toMillis?a.created.toMillis():0)));
-   q('adL').innerHTML=rows.length?rows.map(r=>{const u=r.until&&r.until.toMillis?r.until.toMillis():0,ok=u>Date.now();
-    const stt=!ok?'🔴 संपली':(r.plan==='paid'?'✅ Paid':'🟡 Trial');
-    return '<div style="border-bottom:1px solid #e3ebf5;padding:10px 0"><b>'+esc(r.name||'')+'</b> · '+esc(r.mob||'')+'<br><small>'+esc(r.email||'')+'</small><br>'+stt+' · '+fdt(u)+' पर्यंत<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px"><button class="btn" data-a="m30" data-i="'+r.id+'">+30 दिवस</button><button class="btn" data-a="y1" data-i="'+r.id+'">+1 वर्ष (Paid)</button><button class="btn" style="background:#e5484d" data-a="off" data-i="'+r.id+'">बंद</button><button class="btn" style="background:#6b7a90" data-a="rs" data-i="'+r.id+'">🔑 Reset</button></div></div>'}).join(''):'<div class="empty">अजून ग्राहक नाहीत</div>';
-  }catch(e){q('adL').textContent='यादी लोड झाली नाही — Rules तपासा'}
- }
- q('adL').onclick=async e=>{
-  const b=e.target.closest('button[data-a]');if(!b)return;
-  const r=rows.find(x=>x.id===b.dataset.i),a=b.dataset.a,now=Date.now();
-  const base=Math.max(r.until&&r.until.toMillis?r.until.toMillis():0,now);
-  try{
-   if(a==='rs'){await F.auth.sendPasswordResetEmail(F.a,r.email);return toast('Reset Email पाठवला')}
-   const ref=fs.doc(db,'accounts',r.id);
-   if(a==='m30')await fs.setDoc(ref,{until:fs.Timestamp.fromMillis(base+30*DAY)},{merge:true});
-   if(a==='y1')await fs.setDoc(ref,{until:fs.Timestamp.fromMillis(base+365*DAY),plan:'paid'},{merge:true});
-   if(a==='off'){if(!confirm('ग्राहक बंद करायचा?'))return;await fs.setDoc(ref,{until:fs.Timestamp.fromMillis(now-1000),plan:'off'},{merge:true})}
-   toast('✅ झाले');load();
-  }catch(x){toast('चूक: '+x.message)}
- };
- q('adAdd').onclick=async()=>{
-  const nm=q('adN').value.trim(),mo=q('adMo').value.trim(),em=q('adE').value.trim(),pw=q('adP').value;
-  if(!nm||!em||pw.length<6)return msg('नाव, Email आणि 6+ अक्षरी Password भरा');
-  q('adAdd').disabled=true;msg('थांबा…','#555');
-  try{
-   const sec=F.app.initializeApp(FBCFG,'sec'+Date.now()),sa=F.auth.getAuth(sec);
-   const r=await F.auth.createUserWithEmailAndPassword(sa,em,pw);
-   await F.auth.signOut(sa);
-   await fs.setDoc(fs.doc(db,'accounts',r.user.uid),{name:nm,mob:mo,email:em,plan:'trial',created:fs.Timestamp.now(),until:fs.Timestamp.fromMillis(Date.now()+30*DAY)});
-   msg('✅ ग्राहक बनला — ID: '+em+' · Password: '+pw,'#118a3d');
-   ['adN','adMo','adE','adP'].forEach(i=>q(i).value='');load();
-  }catch(x){msg(x.code==='auth/email-already-in-use'?'हा Email आधीच वापरलेला आहे':'चूक: '+x.message)}
-  q('adAdd').disabled=false;
- };
- load();
 }
 async function initCloud(){
  try{
