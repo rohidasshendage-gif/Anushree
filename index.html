@@ -270,16 +270,7 @@ th{background:#c9dbf0;color:#0a1f4d}td{border-bottom:1px solid #b9cbe0}
 <div id="profit" class="page"><div class="panel"><h2 style="margin-bottom:12px">📊 Profit & Loss</h2><div class="statline" id="dpl" style="margin-bottom:14px"></div><div class="tw"><table id="plT"></table></div>
  <p class="sub" style="margin-top:10px">Item Sales = Stock Out × Sale Price. Cost = Stock Out × Purchase Price. Work Income = फक्त Paid visits (खर्च वजा करण्याआधी). Net Profit = Item Sales − Item Cost + Work Income − Expense.</p></div></div>
 
-<div id="defect" class="page"><div class="panel"><h2 style="margin-bottom:12px">⚠️ खराब माल (Defective Material)</h2>
-<div id="dfCards" class="cards" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"></div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:10px">
-<input id="dfI" list="dfIl" placeholder="वस्तूचं नाव (निवडा किंवा लिहा)" style="padding:10px;border:1px solid #d4dfeb;border-radius:8px"><datalist id="dfIl"></datalist>
-<input id="dfQ" type="number" min="1" value="1" placeholder="Qty" style="padding:10px;border:1px solid #d4dfeb;border-radius:8px">
-<input id="dfD" type="date" style="padding:10px;border:1px solid #d4dfeb;border-radius:8px">
-<input id="dfR" placeholder="काय खराबी? (उदा. चालू होत नाही)" style="padding:10px;border:1px solid #d4dfeb;border-radius:8px">
-<select id="dfS" style="padding:10px;border:1px solid #d4dfeb;border-radius:8px"><option value="pending">⏳ परत करायचा बाकी</option><option value="returned">📤 कंपनीला परत केला</option><option value="replaced">🔄 बदलून मिळाला</option><option value="scrap">🗑️ Scrap / वापरात नाही</option></select></div>
-<button class="btn" id="dfAdd" type="button">➕ खराब माल नोंदवा</button></div>
-<div class="panel"><div id="dfF" style="margin-bottom:8px"></div><div id="dfL"></div></div></div>
+<div id="defect" class="page"></div>
 
 <div id="kirana" class="page"><div class="panel"><h2 style="margin-bottom:12px">🛒 घरगुती किराणा</h2>
 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><b>📅 महिना:</b><input type="month" id="kM" style="padding:10px;border:1px solid #d4dfeb;border-radius:8px;font-weight:700"><button class="btn" id="kDef" type="button">📋 नेहमीची यादी भरा</button><button class="btn" id="kCopy" type="button" style="background:#20a35a">⏪ मागच्या महिन्याची यादी घ्या</button></div>
@@ -994,42 +985,6 @@ const tt=t=>{if(typeof toast==='function')toast(t);else alert(t)};
 </script>
 <script>
 (function(){
-const ST={pending:['⏳','परत करायचा बाकी','#f0a020'],returned:['📤','कंपनीला परत केला','#1565d8'],replaced:['🔄','बदलून मिळाला','#1fa855'],scrap:['🗑️','Scrap / वापरात नाही','#6b7a90']};
-let flt='all';
-const g=id=>document.getElementById(id);
-if(!g('defect'))return;
-g('dfD').value=today();
-function draw(){
- if(!Array.isArray(D.defs))D.defs=[];
- const L=D.defs,q=k=>L.filter(x=>x.st===k).reduce((s,x)=>s+n(x.qty),0);
- const card=(c,ic,v,l)=>'<div class="card '+c+'"><div class="icon">'+ic+'</div><div class="num">'+v+'</div><small>'+l+'</small></div>';
- g('dfCards').innerHTML=card('c5','⚠️',L.reduce((s,x)=>s+n(x.qty),0),'एकूण खराब')+card('c3','⏳',q('pending'),'परत करायचे बाकी')+card('c1','📤',q('returned'),'कंपनीला परत केले')+card('c2','🔄',q('replaced'),'बदलून मिळाले');
- g('dfIl').innerHTML=D.items.map(i=>'<option value="'+esc(i.name)+'">').join('');
- const chips=[['all','सगळे']].concat(Object.keys(ST).map(k=>[k,ST[k][0]+' '+ST[k][1]]));
- g('dfF').innerHTML=chips.map(c=>'<button type="button" data-dff="'+c[0]+'" style="margin:0 6px 6px 0;padding:8px 12px;border:0;border-radius:20px;font-weight:700;font-size:13px;background:'+(flt===c[0]?'#1565d8':'#e8eef7')+';color:'+(flt===c[0]?'#fff':'#102a5c')+'">'+c[1]+'</button>').join('');
- const rows=L.filter(x=>flt==='all'||x.st===flt);
- g('dfL').innerHTML=rows.length?rows.map(x=>{const s=ST[x.st]||ST.pending;
-  return '<div style="border-bottom:1px solid #e3ebf5;padding:11px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(x.name)+' × '+n(x.qty)+'</b><small>'+fd(x.date)+'</small></div>'
-  +(x.reason?'<div style="font-size:13px;color:#555;margin:3px 0">'+esc(x.reason)+'</div>':'')
-  +'<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><span style="color:'+s[2]+';font-weight:700;font-size:13px">'+s[0]+'</span><select data-dfs="'+x.id+'" style="flex:1;min-width:0;padding:8px;border:1px solid #d4dfeb;border-radius:8px">'
-  +Object.keys(ST).map(k=>'<option value="'+k+'"'+(k===x.st?' selected':'')+'>'+ST[k][1]+'</option>').join('')+'</select><button type="button" class="btn secondary" data-dfx="'+x.id+'" style="padding:8px 10px">🗑️</button></div></div>'}).join(''):'<div class="empty">काहीही नोंद नाही</div>';
-}
-g('dfAdd').onclick=()=>{
- const nm=g('dfI').value.trim();if(!nm)return toast('वस्तूचं नाव भरा');
- if(!Array.isArray(D.defs))D.defs=[];
- D.defs.unshift({id:uid(),name:nm,qty:n(g('dfQ').value)||1,date:g('dfD').value||today(),reason:g('dfR').value.trim(),st:g('dfS').value});
- save();g('dfI').value='';g('dfR').value='';g('dfQ').value=1;g('dfD').value=today();draw();toast('✅ नोंद झाली');
-};
-g('defect').addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.dfs){const x=D.defs.find(i=>i.id===t.dataset.dfs);if(x){x.st=t.value;save();draw()}}});
-g('defect').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.dff){flt=b.dataset.dff;draw()}
- if(b.dataset.dfx&&confirm('ही नोंद हटवायची?')){D.defs=D.defs.filter(i=>i.id!==b.dataset.dfx);save();draw()}});
-const r0=render;render=function(){r0.apply(this,arguments);try{draw()}catch(e){}};
-draw();
-})();
-</script>
-<script>
-(function(){
 const g=id=>document.getElementById(id);
 if(!g('defect'))return;
 const FROM='ANUSHREE COMPUTER CENTER\nKumbhari, Jath\nSangli, Maharashtra – 416404\nMobile: 9767750385';
@@ -1044,7 +999,7 @@ const pg=document.createElement('div');pg.className='panel';
 pg.innerHTML='<h2 style="margin-bottom:10px">📦 कंपनीला परत पाठवण्याचा रिपोर्ट (Dish / D2H)</h2><p class="sub" style="margin-bottom:10px">फोटो काढा — Serial No आणि VC No रिपोर्टमध्ये येतात. चुकलेलं ✏️ ने दुरुस्त करा.</p>'
 +'<div class="drb"><label class="btn" for="drCam">📷 फोटो काढा</label><input id="drCam" type="file" accept="image/*" capture="environment" hidden><label class="btn secondary" for="drGal">🖼️ गॅलरी</label><input id="drGal" type="file" accept="image/*" hidden><button class="btn secondary" id="drAdd" type="button">➕ ओळ जोडा</button></div>'
 +'<div id="drSt" class="sub" style="min-height:20px;margin-bottom:8px"></div>'
-+'<div style="overflow-x:auto"><div id="drRep" style="background:#fff;color:#111;padding:16px;max-width:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:10px">'
++'<div style="overflow-x:auto"><div id="drRep" style="background:#fff;color:#111;padding:10px;max-width:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:10px">'
 +'<h2 id="drT" contenteditable="true" style="border-bottom:2px solid #c2410c;padding-bottom:6px;margin-bottom:4px">रिपोर्ट</h2><div id="drDt" style="color:#666;font-size:13px;margin-bottom:12px"></div>'
 +'<div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;font-size:13px"><div style="flex:1;min-width:200px"><b>From:</b><pre id="drFr" style="font:inherit;white-space:pre-wrap;margin-top:3px"></pre></div><div style="flex:1;min-width:200px"><b>To:</b><pre id="drTo" style="font:inherit;white-space:pre-wrap;margin-top:3px"></pre></div></div>'
 +'<div style="margin:6px 0"><b>Courier Name: </b><input class="fi" data-f="courier" placeholder="Courier name"><span class="fv"></span></div><div style="margin:6px 0 12px"><b>Docket No: </b><input class="fi" data-f="docket" placeholder="Docket no"><span class="fv"></span></div>'
@@ -1056,10 +1011,10 @@ g('defect').appendChild(pg);
 g('drFr').textContent=FROM;g('drTo').textContent=TO;
 g('drDt').textContent=new Date().toLocaleDateString('mr-IN',{day:'numeric',month:'long',year:'numeric'});
 let ei=-1,PR=false;
-const cell='border:1px solid #bbb;padding:5px;';
+const cell='border:1px solid #bbb;padding:4px 5px;white-space:nowrap;font-size:12px;';
 function tb(){const r=R().rows,two=PR||innerWidth>700,h=two?Math.ceil(r.length/2):r.length;
- const T=(a,b)=>'<table style="border-collapse:collapse;width:100%;font-size:13px;table-layout:fixed"><thead><tr>'+['अ.क्र.','Serial No','VC No'].map((x,i)=>'<th style="'+cell+'background:#f1ece4;'+(i?'':'width:34px')+'">'+x+'</th>').join('')+'<th class="act" style="'+cell+'background:#f1ece4;width:74px"></th></tr></thead><tbody>'
- +r.slice(a,b).map((x,k)=>{const i=a+k;return '<tr><td style="'+cell+'text-align:center">'+(i+1)+'</td>'+(ei===i?[0,1].map(j=>'<td style="'+cell+'"><input data-j="'+j+'" value="'+esc(x[j])+'" style="width:100%;font:inherit;padding:3px"></td>').join('')+'<td class="act" style="'+cell+'"><button data-ra="save" data-ri="'+i+'">✔</button><button data-ra="x">✖</button></td>':[0,1].map(j=>'<td style="'+cell+'">'+esc(x[j])+'</td>').join('')+'<td class="act" style="'+cell+'"><button data-ra="edit" data-ri="'+i+'">✏️</button><button data-ra="del" data-ri="'+i+'">🗑️</button></td>')+'</tr>'}).join('')+'</tbody></table>';
+ const T=(a,b)=>'<table style="border-collapse:collapse;width:100%;font-size:12px"><thead><tr>'+['अ.क्र.','Serial No','VC No'].map((x,i)=>'<th style="'+cell+'background:#f1ece4;'+(i?'':'width:34px')+'">'+x+'</th>').join('')+'<th class="act" style="'+cell+'background:#f1ece4;width:62px"></th></tr></thead><tbody>'
+ +r.slice(a,b).map((x,k)=>{const i=a+k;return '<tr><td style="'+cell+'text-align:center">'+(i+1)+'</td>'+(ei===i?[0,1].map(j=>'<td style="'+cell+'"><input data-j="'+j+'" value="'+esc(x[j])+'" style="width:100%;min-width:0;font:inherit;font-size:12px;padding:3px"></td>').join('')+'<td class="act" style="'+cell+'"><button data-ra="save" data-ri="'+i+'">✔</button><button data-ra="x">✖</button></td>':[0,1].map(j=>'<td style="'+cell+'">'+esc(x[j])+'</td>').join('')+'<td class="act" style="'+cell+'"><button data-ra="edit" data-ri="'+i+'">✏️</button><button data-ra="del" data-ri="'+i+'">🗑️</button></td>')+'</tr>'}).join('')+'</tbody></table>';
  g('drTb').innerHTML=r.length?'<div style="display:flex;gap:12px;align-items:flex-start"><div style="flex:1;min-width:0">'+T(0,h)+'</div><div style="flex:1;min-width:0">'+(r.length>h?T(h,r.length):'')+'</div></div>':'<p style="color:#888">अजून माहिती नाही. वर बटण दाबून फोटो काढा.</p>';
 }
 function fill(){const r=R();g('drT').textContent=r.title||'रिपोर्ट';
@@ -1105,8 +1060,7 @@ async function ocr(f){if(!f)return;
 g('drCam').onchange=e=>{ocr(e.target.files[0]);e.target.value=''};
 g('drGal').onchange=e=>{ocr(e.target.files[0]);e.target.value=''};
 // Dashboard card
-const r1=render;render=function(){r1.apply(this,arguments);try{const L=Array.isArray(D.defs)?D.defs:[],q=k=>L.filter(x=>x.st===k).reduce((s,x)=>s+n(x.qty),0),c=g('dcards');
- if(c)c.insertAdjacentHTML('beforeend','<button data-go="defect" class="card c3"><div class="icon">⚠️</div><div class="num">'+L.reduce((s,x)=>s+n(x.qty),0)+'</div><small>खराब माल · '+q('pending')+' बाकी · '+q('returned')+' परत</small></button>')}catch(e){}};
+const r1=render;render=function(){r1.apply(this,arguments);try{const c=g('dcards'),r=R();if(c)c.insertAdjacentHTML('beforeend','<button data-go="defect" class="card c3"><div class="icon">⚠️</div><div class="num">'+r.rows.length+'</div><small>खराब माल · चालू रिपोर्टमध्ये · इतिहास '+r.hist.length+'</small></button>')}catch(e){}};
 all();render();
 })();
 </script>
