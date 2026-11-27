@@ -585,7 +585,7 @@ function lockUI(msg){
 function floatBtns(F,admin){
  if(document.getElementById('fbBtns'))return;
  const b=document.createElement('div');b.id='fbBtns';
- b.style.cssText='position:fixed;right:10px;bottom:10px;z-index:60;display:flex;gap:8px';
+ b.style.cssText='position:absolute;right:12px;top:52px;z-index:60;display:flex;gap:8px';if(window.innerWidth>700)b.style.cssText='position:fixed;right:14px;bottom:14px;z-index:60;display:flex;gap:8px';
  const st='width:40px;height:40px;border-radius:50%;border:0;background:#082f70;color:#fff;font-size:18px;opacity:.85;box-shadow:0 3px 10px #0003';
  b.innerHTML=(admin?'<button id="bAdm" style="'+st+'">👑</button>':'')+'<button id="bOut" style="'+st+'">🚪</button>';
  document.body.appendChild(b);
