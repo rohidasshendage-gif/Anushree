@@ -313,7 +313,7 @@ try{const s=JSON.parse(localStorage.getItem(KEY));if(s)D=s}catch(e){}
 ['items','moves','visits','conns','exps','combo','loans','lpay','kirana','defs'].forEach(k=>D[k]=D[k]||[]);
 let cloudRef=null,cloudCol=null,cq=Promise.resolve();
 const cst=t=>{const e=document.getElementById('cloudSt');if(e)e.textContent=t};
-const cwarn=on=>{let e=document.getElementById('cloudWarn');if(!e){e=document.createElement('div');e.id='cloudWarn';e.style.cssText='position:sticky;top:0;z-index:50;background:#e5484d;color:#fff;padding:10px 12px;font-weight:700;font-size:14px;text-align:center;display:none';e.textContent='⚠️ Cloud Backup बंद आहे — डेटा फक्त या फोनमध्ये आहे. येथे दाबून Login करा.';e.style.cursor='pointer';e.onclick=()=>runCloud();document.body.insertBefore(e,document.body.firstChild)}e.style.display=on?'block':'none'};
+const cwarn=on=>{let e=document.getElementById('cloudWarn');if(!e){e=document.createElement('div');e.id='cloudWarn';e.style.cssText='position:sticky;top:0;z-index:50;background:#e5484d;color:#fff;padding:10px 12px;font-weight:700;font-size:14px;text-align:center;display:none';e.style.cursor='pointer';e.onclick=()=>runCloud();const ts=document.getElementById('topStrip');document.body.insertBefore(e,ts?ts.nextSibling:document.body.firstChild)}e.textContent='⚠️ Cloud Backup बंद आहे — डेटा फक्त या फोनमध्ये आहे. येथे दाबून पुन्हा प्रयत्न करा.'+(window._cerr?' ['+window._cerr+']':'');e.style.display=on?'block':'none'};
 let bkDay='';
 const BKRX=/^asm_bk_\d{4}-\d{2}-\d{2}$/;
 const dailyBk=async snap=>{try{if(!cloudCol)return;const day=today();if(bkDay===day)return;const cnt=['items','moves','visits','conns','exps','loans'].reduce((a,k)=>a+(snap[k]||[]).length,0);if(!cnt)return;bkDay=day;await cloudCol.doc('asm_bk_'+day).set(snap);const all=await cloudCol.get();const ids=all.docs.map(d=>d.id).filter(i=>BKRX.test(i)).sort();while(ids.length>14){await cloudCol.doc(ids.shift()).delete()}listBk()}catch(e){bkDay=''}};
@@ -321,7 +321,7 @@ const listBk=async()=>{const el=document.getElementById('cloudBk');if(!el||!clou
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-bkr]');if(!b)return;if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='खात्री? परत दाबा';return setTimeout(()=>{if(b.isConnected)listBk()},4000)}
  try{const sn=await cloudCol.doc(b.dataset.bkr).get();if(!sn.exists)throw 0;const c=sn.data()||{};await cloudCol.doc('asm_pre_restore').set(JSON.parse(JSON.stringify(D)));D={items:c.items||[],moves:c.moves||[],visits:c.visits||[],conns:c.conns||[],exps:c.exps||[],combo:c.combo||[],loans:c.loans||[],lpay:c.lpay||[],kirana:c.kirana||[],defs:c.defs||[],dret:c.dret||{}};save();render();toast('✅ Restore झाले')}catch(x){toast('Restore झाले नाही');listBk()}});
 const save=()=>{D.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}
- if(cloudRef){const snap=JSON.parse(JSON.stringify(D));cq=cq.then(()=>cloudRef.set(snap)).then(()=>{cwarn(false);dailyBk(snap)},e=>{cwarn(true);throw e}).then(()=>cst('☁️ Cloud Backup चालू — शेवटचे '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))).catch(e=>cst('⚠️ Cloud Backup झाला नाही — '+((e&&(e.code||e.message))||'')))}};
+ if(cloudRef){const snap=JSON.parse(JSON.stringify(D));cq=cq.then(()=>cloudRef.set(snap)).then(()=>{cwarn(false);dailyBk(snap)},e=>{window._cerr=(e&&(e.code||e.message))||'';cwarn(true);throw e}).then(()=>cst('☁️ Cloud Backup चालू — शेवटचे '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))).catch(e=>cst('⚠️ Cloud Backup झाला नाही — '+((e&&(e.code||e.message))||'')))}};
 const $=id=>document.getElementById(id),n=v=>parseFloat(v)||0;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -558,7 +558,7 @@ async function fbLoad(){
  const v='https://www.gstatic.com/firebasejs/10.14.1/';
  const [app,auth,fs]=await Promise.all([import(v+'firebase-app.js'),import(v+'firebase-auth.js'),import(v+'firebase-firestore.js')]);
  const a=app.initializeApp(FBCFG);
- FB={auth,fs,app,a:auth.getAuth(a),db:fs.getFirestore(a)};
+ FB={auth,fs,app,a:auth.getAuth(a),db:(()=>{try{return fs.initializeFirestore(a,{experimentalAutoDetectLongPolling:true})}catch(e){return fs.getFirestore(a)}})()};
  return FB;
 }
 function fbLogin(F){return new Promise(res=>{
@@ -586,21 +586,16 @@ function lockUI(msg){
  document.body.appendChild(o);
  o.querySelector('#lkOut').onclick=async()=>{try{const F=await fbLoad();await F.auth.signOut(F.a)}catch(e){}try{localStorage.removeItem('asm_acc')}catch(e){}location.reload()};
 }
-function floatBtns(F,admin){
- if(document.getElementById('fbBtns'))return;
- const b=document.createElement('div');b.id='fbBtns';
- b.style.cssText='position:absolute;right:12px;top:52px;z-index:60;display:flex;gap:8px';if(window.innerWidth>700)b.style.cssText='position:fixed;right:14px;bottom:14px;z-index:60;display:flex;gap:8px';
- const st='width:40px;height:40px;border-radius:50%;border:0;background:#082f70;color:#fff;font-size:18px;opacity:.85;box-shadow:0 3px 10px #0003';
- b.innerHTML='<button id="bOut" style="'+st+'">🚪</button>';
- document.body.appendChild(b);
-  b.querySelector('#bOut').onclick=async()=>{if(confirm('Logout करायचं?')){await F.auth.signOut(F.a);try{localStorage.removeItem('asm_acc')}catch(e){}location.reload()}};
-}
+function mkStrip(){let e=document.getElementById('topStrip');if(e)return e;e=document.createElement('div');e.id='topStrip';e.style.cssText='background:#082f70;color:#fff;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:14px';if(location.hash==='#admin')e.style.display='none';e.innerHTML='<a href="tel:9767750385" style="color:#fff;text-decoration:none">📞 Helpline: 9767750385</a><button id="lgBtn" style="border:0;border-radius:18px;padding:8px 18px;font-weight:800;font-size:14px;background:#ffd23f;color:#102a5c">Login</button>';document.body.insertBefore(e,document.body.firstChild);e.querySelector('#lgBtn').onclick=()=>runCloud();return e}
+function floatBtns(F){const b=mkStrip().querySelector('#lgBtn');b.textContent='Logout';b.onclick=async()=>{if(confirm('Logout करायचं?')){await F.auth.signOut(F.a);try{localStorage.removeItem('asm_acc');localStorage.removeItem('asm_shop')}catch(e){}location.reload()}}}
+function applyShop(){let n='';try{n=localStorage.getItem('asm_shop')||''}catch(e){}if(!n)return;document.title=n;const h=document.querySelector('.topbar .title h1');if(h)h.textContent=n;const b=document.querySelector('.brand h2');if(b)b.textContent=n;const u=document.querySelector('.userbox');if(u)u.innerHTML='👤 '+n.replace(/[<>&]/g,'')+'<br><small>Owner</small>'}
+mkStrip();applyShop();
 async function accCheck(F,u){
  const fs=F.fs;
  if((u.email||'').toLowerCase()===ADMIN_EMAIL){try{localStorage.setItem('asm_acc',JSON.stringify({uid:u.uid,admin:1}))}catch(e){}floatBtns(F,true);return true}
  let until=0;
  try{const s=await fs.getDoc(fs.doc(F.db,'accounts',u.uid));
-  if(s.exists()){const t=s.data().until;until=t&&t.toMillis?t.toMillis():0}
+  if(s.exists()){const t=s.data().until;until=t&&t.toMillis?t.toMillis():0;try{localStorage.setItem('asm_shop',s.data().shop||'')}catch(_){}applyShop()}
   try{localStorage.setItem('asm_acc',JSON.stringify({uid:u.uid,until}))}catch(e){}
  }catch(e){try{const c=JSON.parse(localStorage.getItem('asm_acc')||'{}');if(c.uid===u.uid)until=c.until||0}catch(_){}}
  if(until>Date.now()){floatBtns(F,false);const d=Math.ceil((until-Date.now())/DAY);if(d<=5)toast('⏳ तुमची मुदत '+d+' दिवसांत संपेल');return true}
@@ -631,7 +626,7 @@ async function initCloud(){
   }
   if(D.items.length||D.moves.length||D.visits.length||snap.exists){const sn=JSON.parse(JSON.stringify(D));cq=cq.then(()=>cloudRef.set(sn)).catch(()=>{})}
   cst('☁️ Cloud Backup चालू — '+(u.email||'')+' वर आपोआप Save होतो');
- }catch(e){cloudRef=cloudCol=null;try{const ca=JSON.parse(localStorage.getItem('asm_acc')||'{}');if(!(ca.admin||ca.until>Date.now()))lockUI('इंटरनेट चालू करून Login करा')}catch(_){lockUI('इंटरनेट चालू करून Login करा')}cst('☁️ Cloud Backup बंद — Internet तपासा किंवा Download Backup वापरा')}
+ }catch(e){window._cerr=(e&&(e.code||e.message))||String(e);cloudRef=cloudCol=null;try{const ca=JSON.parse(localStorage.getItem('asm_acc')||'{}');if(!(ca.admin||ca.until>Date.now()))lockUI('इंटरनेट चालू करून Login करा')}catch(_){lockUI('इंटरनेट चालू करून Login करा')}cst('☁️ Cloud Backup बंद — '+window._cerr+' — Internet तपासा किंवा Download Backup वापरा')}
 }
 let aid=null;const aCalc=()=>{const p=n($('aSell').value)-n($('aCost').value);$('aProfit').innerHTML='नफा: <span class="'+(p<0?'neg':'pos')+'">'+inr(p)+'</span>'};
 $('aCost').oninput=$('aSell').oninput=aCalc;$('aCancel').onclick=()=>{$('aModal').style.display='none'};
@@ -923,7 +918,7 @@ r.innerHTML=st+'<div style="max-width:720px;margin:0 auto;padding:14px">'
 +'<div id="adLg" class="ap" style="margin-top:40px"><div style="text-align:center;font-size:42px">👑</div><h2 style="text-align:center;margin:6px 0 14px">Admin Login</h2><input id="adLE" readonly><input id="adLP" type="password" placeholder="Password"><div id="adLM" class="am" style="color:#d33"></div><button id="adLB" class="ab" style="width:100%;padding:13px;font-size:15px">Login</button><button id="adBk" class="ab" style="width:100%;margin-top:8px;background:#e8eef7;color:#102a5c">👤 ग्राहक Login</button></div>'
 +'<div id="adAp" style="display:none"><div style="background:linear-gradient(90deg,#0769d9,#06448f);color:#fff;padding:16px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><h2>👑 Admin</h2><button id="adOut" class="ab" style="background:#082f70">🚪 Logout</button></div>'
 +'<div style="display:flex;gap:10px;margin-bottom:14px"><div class="ap" style="flex:1;text-align:center;margin:0"><b id="sA" style="font-size:22px">0</b><br><small>एकूण</small></div><div class="ap" style="flex:1;text-align:center;margin:0"><b id="sO" style="font-size:22px">0</b><br><small>चालू</small></div><div class="ap" style="flex:1;text-align:center;margin:0"><b id="sE" style="font-size:22px">0</b><br><small>संपलेले</small></div></div>'
-+'<div class="ap"><h3 style="margin-bottom:10px">➕ नवीन ग्राहक (30 दिवस फ्री)</h3><input id="adN" placeholder="ग्राहकाचं नाव"><input id="adMo" placeholder="मोबाईल" inputmode="numeric"><input id="adE" type="email" placeholder="Email (ग्राहकाचा ID)"><input id="adP" placeholder="Password (किमान 6 अक्षरं)"><div id="adM" class="am"></div><button id="adAdd" class="ab">ग्राहक बनवा</button></div>'
++'<div class="ap"><h3 style="margin-bottom:10px">➕ नवीन ग्राहक (30 दिवस फ्री)</h3><input id="adN" placeholder="ग्राहकाचं नाव"><input id="adSh" placeholder="दुकानाचं नाव (App वर दिसेल)"><input id="adMo" placeholder="मोबाईल" inputmode="numeric"><input id="adE" type="email" placeholder="Email (ग्राहकाचा ID)"><input id="adP" placeholder="Password (किमान 6 अक्षरं)"><div id="adM" class="am"></div><button id="adAdd" class="ab">ग्राहक बनवा</button></div>'
 +'<div class="ap"><h3 style="margin-bottom:10px">ग्राहक यादी</h3><div id="adL">थांबा…</div></div></div></div>';
 document.body.appendChild(r);
 g('adLE').value=AE;g('adBk').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);location.reload()};
@@ -947,7 +942,7 @@ const tt=t=>{if(typeof toast==='function')toast(t);else alert(t)};
    g('sA').textContent=rows.length;g('sO').textContent=ok;g('sE').textContent=rows.length-ok;
    g('adL').innerHTML=rows.length?rows.map(x=>{const u=ms(x.until),o=u>now,s=!o?'🔴 संपली':(x.plan==='paid'?'✅ Paid':'🟡 Trial');
     if(x.plan==='owner')return '<div class="ar"><b>👑 '+E(x.name)+'</b><br><small>'+E(x.email)+'</small><br>✅ कायम चालू (मालक)</div>';
-    return '<div class="ar"><b>'+E(x.name)+'</b> · '+E(x.mob)+'<br><small>'+E(x.email)+'</small><br>'+s+' · '+fd(u)+' पर्यंत<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="ab" data-a="m30" data-i="'+x.id+'">+30 दिवस</button><button class="ab" data-a="y1" data-i="'+x.id+'">+1 वर्ष (Paid)</button><button class="ab" style="background:#e5484d" data-a="off" data-i="'+x.id+'">बंद</button><button class="ab" style="background:#6b7a90" data-a="rs" data-i="'+x.id+'">🔑 Reset</button></div></div>'}).join(''):'अजून ग्राहक नाहीत';
+    return '<div class="ar"><b>'+E(x.name)+'</b> · '+E(x.mob)+(x.shop?' · 🏪 '+E(x.shop):'')+'<br><small>'+E(x.email)+'</small><br>'+s+' · '+fd(u)+' पर्यंत<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="ab" style="background:#6b4eff" data-a="shop" data-i="'+x.id+'">🏪 दुकान नाव</button><button class="ab" data-a="m30" data-i="'+x.id+'">+30 दिवस</button><button class="ab" data-a="y1" data-i="'+x.id+'">+1 वर्ष (Paid)</button><button class="ab" style="background:#e5484d" data-a="off" data-i="'+x.id+'">बंद</button><button class="ab" style="background:#6b7a90" data-a="rs" data-i="'+x.id+'">🔑 Reset</button></div></div>'}).join(''):'अजून ग्राहक नाहीत';
   }catch(e){g('adL').textContent='यादी लोड झाली नाही — Firebase Rules तपासा'}
  }
  g('adL').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;
@@ -955,7 +950,8 @@ const tt=t=>{if(typeof toast==='function')toast(t);else alert(t)};
   try{
    if(a==='rs'){await au.sendPasswordResetEmail(A,x.email);return tt('Reset Email पाठवला')}
    const ref=fs.doc(db,'accounts',x.id);
-   if(a==='m30')await fs.setDoc(ref,{until:fs.Timestamp.fromMillis(base+30*DAY)},{merge:true});
+   if(a==='shop'){const v=prompt('दुकानाचं नाव (ग्राहकाच्या App वर दिसेल):',x.shop||'');if(v===null)return;await fs.setDoc(ref,{shop:v.trim()},{merge:true});tt('✅ झाले');load();return}
+    if(a==='m30')await fs.setDoc(ref,{until:fs.Timestamp.fromMillis(base+30*DAY)},{merge:true});
    if(a==='y1')await fs.setDoc(ref,{until:fs.Timestamp.fromMillis(base+365*DAY),plan:'paid'},{merge:true});
    if(a==='off'){if(!confirm('हा ग्राहक बंद करायचा?'))return;await fs.setDoc(ref,{until:fs.Timestamp.fromMillis(now-1000),plan:'off'},{merge:true})}
    tt('✅ झाले');load();
@@ -969,9 +965,9 @@ const tt=t=>{if(typeof toast==='function')toast(t);else alert(t)};
   try{
    const sec=F.app.initializeApp(FBCFG,'sec'+Date.now()),sa=au.getAuth(sec);
    const c=await au.createUserWithEmailAndPassword(sa,em,pw);await au.signOut(sa);
-   await fs.setDoc(fs.doc(db,'accounts',c.user.uid),{name:nm,mob:mo,email:em,plan:'trial',created:fs.Timestamp.now(),until:fs.Timestamp.fromMillis(Date.now()+30*DAY)});
+   await fs.setDoc(fs.doc(db,'accounts',c.user.uid),{name:nm,shop:(g('adSh').value.trim()||nm),mob:mo,email:em,plan:'trial',created:fs.Timestamp.now(),until:fs.Timestamp.fromMillis(Date.now()+30*DAY)});
    m('✅ ग्राहक बनला — ID: '+em+' · Password: '+pw,'#118a3d');
-   ['adN','adMo','adE','adP'].forEach(i=>g(i).value='');load();
+   ['adN','adSh','adMo','adE','adP'].forEach(i=>g(i).value='');load();
   }catch(x){m(x.code==='auth/email-already-in-use'?'हा Email आधीच वापरलेला आहे':'चूक: '+x.message)}
   g('adAdd').disabled=false};
  au.onAuthStateChanged(A,u=>{
@@ -988,6 +984,9 @@ const tt=t=>{if(typeof toast==='function')toast(t);else alert(t)};
 const g=id=>document.getElementById(id);
 if(!g('defect'))return;
 const FROM='ANUSHREE COMPUTER CENTER\nKumbhari, Jath\nSangli, Maharashtra – 416404\nMobile: 9767750385';
+const shopN=()=>{try{return localStorage.getItem('asm_shop')||''}catch(e){return ''}};
+const defFrom=()=>shopN()?shopN()+'\nपत्ता इथे लिहा\nMobile: ':FROM;
+const defSign=()=>shopN()||'Anushree computer center\nRohidas Gopa Shendage\nID 11062456';
 const TO='DISH INFRA SERVICES PVT. LTD. [D2H]\nGat No. 1357, Logistics Hub,\nC/o A.R.K Logistics, Behind Prakash Roadlines,\nPune–Saswad Road, Village: Wadaki,\nTal: Haveli, Dist: Pune – 412308';
 const CNT=[['stb','Total STB RETURN'],['remote','REMOTE RETURN'],['adapter','ADAPTER RETURN'],['hdmi','AV HDMI CABLE RETURN']];
 const R=()=>{const r=D.dret=D.dret||{};r.rows=r.rows||[];r.f=r.f||{};r.counts=r.counts||{};r.hist=r.hist||[];return r};
@@ -1008,7 +1007,8 @@ pg.innerHTML='<h2 style="margin-bottom:10px">📦 कंपनीला पर�
 +'<div class="drb" style="margin-top:12px"><button class="btn" id="drPdf" type="button">⬇️ PDF डाउनलोड</button><button class="btn secondary" id="drClr" type="button">🗑️ सर्व पुसा (इतिहासात जमा)</button></div>'
 +'<h3 style="margin:16px 0 6px">📅 जुना रिपोर्ट इतिहास</h3><div id="drHist"></div>';
 g('defect').appendChild(pg);
-g('drFr').textContent=FROM;g('drTo').textContent=TO;
+const fr=g('drFr');fr.textContent=R().from||defFrom();g('drTo').textContent=TO;fr.contentEditable='true';fr.style.borderBottom='1px dashed #999';fr.style.outline='0';fr.addEventListener('blur',()=>{R().from=fr.innerText.trim();save()});
+const sg=g('drRep').lastElementChild;sg.style.whiteSpace='pre-line';sg.contentEditable='true';sg.textContent=R().sign||defSign();sg.addEventListener('blur',()=>{R().sign=sg.innerText.trim();save()});
 g('drDt').textContent=new Date().toLocaleDateString('mr-IN',{day:'numeric',month:'long',year:'numeric'});
 let ei=-1,PR=false;
 const cell='border:1px solid #bbb;padding:4px 3px;word-break:break-all;';
@@ -1041,25 +1041,23 @@ g('drPdf').onclick=async()=>{const r=R();if(!r.rows.length)return toast('आध�
  try{st('PDF बनवत आहे…');
   if(!window.html2canvas)await lib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
   if(!window.jspdf)await lib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-  const rows=r.rows,nc=Math.max(2,Math.ceil(rows.length/30)),per=Math.ceil(rows.length/nc);
-  const T=esc(r.title||'रिपोर्ट'),cn={...r.counts};if(!cn.stb)cn.stb=String(rows.length);
-  const fs=nc>3?10:11,tc='border:1px solid #999;padding:3px 5px;font-size:'+fs+'px;',th=tc+'background:#f1ece4;font-weight:700;';
-  const tbl=(a,s)=>'<table style="border-collapse:collapse;width:100%;table-layout:fixed"><colgroup><col style="width:12%"><col style="width:46%"><col style="width:42%"></colgroup><thead><tr><td style="'+th+'">No.</td><td style="'+th+'">Serial No</td><td style="'+th+'">VC No</td></tr></thead><tbody>'+a.map((x,i)=>'<tr><td style="'+tc+'text-align:center">'+(s+i+1)+'</td><td style="'+tc+'">'+esc(x[0])+'</td><td style="'+tc+'">'+esc(x[1])+'</td></tr>').join('')+'</tbody></table>';
-  let cols='';for(let c=0;c<nc;c++){const a=rows.slice(c*per,(c+1)*per);cols+='<div style="flex:1;min-width:0">'+(a.length?tbl(a,c*per):'')+'</div>'}
-  const c3='border:1px solid #999;padding:5px 7px;font-size:12px;';
-  const html='<div style="width:794px;box-sizing:border-box;padding:36px 40px;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif">'
-   +'<div style="font-size:24px;font-weight:700;border-bottom:3px solid #c2410c;padding-bottom:6px">'+T+'</div><div style="color:#666;font-size:12px;margin:5px 0 14px">'+g('drDt').textContent+'</div>'
-   +'<div style="display:flex;gap:24px;font-size:12px;line-height:1.45;margin-bottom:12px"><div style="flex:1"><b>From:</b><div style="white-space:pre-line">'+esc(FROM)+'</div></div><div style="flex:1"><b>To:</b><div style="white-space:pre-line">'+esc(TO)+'</div></div></div>'
-   +'<div style="display:flex;gap:24px;font-size:13px;margin-bottom:14px"><div style="flex:1"><b>Courier Name:</b> '+esc(r.f.courier||'')+'</div><div style="flex:1"><b>Docket No:</b> '+esc(r.f.docket||'')+'</div></div>'
-   +'<div style="display:flex;gap:12px;align-items:flex-start">'+cols+'</div>'
-   +'<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px"><table style="border-collapse:collapse;width:56%"><tbody>'+CNT.map(c=>'<tr><td style="'+c3+'font-weight:700">'+c[1]+'</td><td style="'+c3+'text-align:center;width:70px">'+esc(cn[c[0]]||'0')+'</td></tr>').join('')+'</tbody></table>'
-   +'<div style="text-align:right;font-weight:700;line-height:1.7;font-size:14px"><div>Anushree computer center</div><div>Rohidas Gopa Shendage</div><div>ID 11062456</div></div></div></div>';
-  host=document.createElement('div');host.style.cssText='position:fixed;left:-9999px;top:0';host.innerHTML=html;document.body.appendChild(host);
-  const c=await html2canvas(host.firstChild,{scale:2,backgroundColor:'#fff'});
-  const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
-  let w=210,h=c.height*210/c.width;if(h>297){w=210*297/h;h=297}
-  pdf.addImage(c.toDataURL('image/jpeg',.95),'JPEG',(210-w)/2,0,w,h);
-  pdf.save('Return-Report-'+today()+'.pdf');st('PDF तयार ✔ (1 पान)');
+  const rows=r.rows,PP=30,np=Math.max(1,Math.ceil(rows.length/PP)),T=esc(r.title||'रिपोर्ट'),cn={...r.counts};if(!cn.stb)cn.stb=String(rows.length);
+   const FR=r.from||defFrom(),SG=r.sign||defSign(),tc='border:1px solid #999;padding:4px 6px;font-size:12px;',th=tc+'background:#f1ece4;font-weight:700;',c3='border:1px solid #999;padding:6px 8px;font-size:12px;';
+   const tbl=(a,s)=>'<table style="border-collapse:collapse;width:100%;table-layout:fixed"><colgroup><col style="width:12%"><col style="width:46%"><col style="width:42%"></colgroup><thead><tr><td style="'+th+'">No.</td><td style="'+th+'">Serial No</td><td style="'+th+'">VC No</td></tr></thead><tbody>'+a.map((x,i)=>'<tr><td style="'+tc+'text-align:center">'+(s+i+1)+'</td><td style="'+tc+'">'+esc(x[0])+'</td><td style="'+tc+'">'+esc(x[1])+'</td></tr>').join('')+'</tbody></table>';
+   const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
+   for(let p=0;p<np;p++){
+    const pr=rows.slice(p*PP,(p+1)*PP),s0=p*PP,L=pr.slice(0,15),Rr=pr.slice(15),last=p===np-1;
+    const html='<div style="width:794px;height:1123px;box-sizing:border-box;padding:14px;background:#fff;font-family:Arial,Helvetica,sans-serif;color:#111"><div style="height:100%;box-sizing:border-box;border:3px solid #c2410c;padding:26px 30px;display:flex;flex-direction:column">'
+    +'<div style="font-size:24px;font-weight:700;border-bottom:3px solid #c2410c;padding-bottom:6px">'+T+'</div><div style="color:#666;font-size:12px;margin:5px 0 14px">'+g('drDt').textContent+(np>1?' — Page '+(p+1)+'/'+np:'')+'</div>'
+    +'<div style="display:flex;gap:24px;font-size:12px;line-height:1.45;margin-bottom:12px"><div style="flex:1"><b>From:</b><div style="white-space:pre-line">'+esc(FR)+'</div></div><div style="flex:1"><b>To:</b><div style="white-space:pre-line">'+esc(TO)+'</div></div></div>'
+    +'<div style="display:flex;gap:24px;font-size:13px;margin-bottom:14px"><div style="flex:1"><b>Courier Name:</b> '+esc(r.f.courier||'')+'</div><div style="flex:1"><b>Docket No:</b> '+esc(r.f.docket||'')+'</div></div>'
+    +'<div style="display:flex;gap:14px;align-items:flex-start"><div style="flex:1;min-width:0">'+tbl(L,s0)+'</div><div style="flex:1;min-width:0">'+(Rr.length?tbl(Rr,s0+15):'')+'</div></div>'
+    +(last?'<div style="margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end"><table style="border-collapse:collapse;width:56%"><tbody>'+CNT.map(c=>'<tr><td style="'+c3+'font-weight:700">'+c[1]+'</td><td style="'+c3+'text-align:center;width:70px">'+esc(cn[c[0]]||'0')+'</td></tr>').join('')+'</tbody></table><div style="text-align:right;font-weight:700;line-height:1.7;font-size:14px;white-space:pre-line">'+esc(SG)+'</div></div>':'')
+    +'</div></div>';
+    const hs=document.createElement('div');hs.style.cssText='position:fixed;left:-9999px;top:0';hs.innerHTML=html;document.body.appendChild(hs);
+    try{const c=await html2canvas(hs.firstChild,{scale:2,backgroundColor:'#fff'});if(p)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.95),'JPEG',0,0,210,297)}finally{hs.remove()}
+   }
+   pdf.save('Return-Report-'+today()+'.pdf');st('PDF तयार ✔ ('+np+' पान)');
  }catch(e){st('PDF बनवता आली नाही. Internet तपासा.')}
  if(host)host.remove()};
 function shrink(f){return new Promise((ok,no)=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(),'image/jpeg',.9);URL.revokeObjectURL(u)};im.onerror=no;im.src=u})}
