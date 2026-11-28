@@ -1,0 +1,37 @@
+{
+  "id": "/recharge.html",
+  "name": "Anushree Recharge",
+  "short_name": "Recharge",
+  "description": "DTH and mobile recharge with technician discount.",
+  "lang": "mr-IN",
+  "start_url": "/recharge.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#0f2a5c",
+  "categories": [
+    "utilities",
+    "finance"
+  ],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
