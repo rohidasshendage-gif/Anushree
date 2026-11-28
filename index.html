@@ -1078,7 +1078,8 @@ async function ocr(f){if(!f)return;
 g('drCam').onchange=e=>{ocr(e.target.files[0]);e.target.value=''};
 g('drGal').onchange=e=>{ocr(e.target.files[0]);e.target.value=''};
 // Dashboard card
-const r1=render;render=function(){r1.apply(this,arguments);try{const c=g('dcards'),r=R();if(c)c.insertAdjacentHTML('beforeend','<button data-go="defect" class="card c3"><div class="icon">⚠️</div><div class="num">'+r.rows.length+'</div><small>खराब माल · चालू रिपोर्टमध्ये · इतिहास '+r.hist.length+'</small></button>')}catch(e){}};
+const r1=render;render=function(){r1.apply(this,arguments);try{const c=g('dcards'),r=R();if(c)c.insertAdjacentHTML('beforeend','<button data-go="defect" class="card c3"><div class="icon">⚠️</div><div class="num">'+r.rows.length+'</div><small>खराब माल · चालू रिपोर्टमध्ये · इतिहास '+r.hist.length+'</small></button><button data-rch="1" class="card c2"><div class="icon">📱</div><div class="num" style="font-size:22px">Recharge</div><small>DTH / Mobile · anushreee.in</small></button>')}catch(e){}};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rch]');if(b){e.preventDefault();window.open('https://anushreee.in/#recharge','_blank','noopener')}});
 all();render();
 })();
 </script>
